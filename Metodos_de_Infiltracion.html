@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InfiltraLab · Métodos de Infiltración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--bg:#0a0e17;--panel:#111827;--panel2:#0d1422;--border:#1f2a3c;--green:#00ff88;--cyan:#00d4ff;--red:#ff3b5c;--amber:#ffb020;--text:#e5edf7;--muted:#8b9bb4;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(0,255,136,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,.025) 1px,transparent 1px);background-size:40px 40px}
+button{font-family:inherit}
+.hidden{display:none!important}
+.mono{font-family:var(--mono)}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+/* Sidebar */
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:#0b111c;border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px;cursor:pointer}
+.brand-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.35);color:var(--green)}
+.brand b{display:block;font-size:16px;letter-spacing:.3px}
+.brand small{font-family:var(--mono);font-size:10.5px;color:var(--green)}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav-sec{font-family:var(--mono);font-size:10.5px;color:#56657e;letter-spacing:2px;padding:10px 8px 4px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;background:none;border:1px solid transparent;color:var(--muted);cursor:pointer;font-size:14px;text-align:left;transition:.15s}
+.nav-btn:hover{background:rgba(255,255,255,.03);color:var(--text)}
+.nav-btn.active{background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.3);color:var(--green)}
+.nav-btn svg{width:17px;height:17px;flex-shrink:0}
+.nav-num{font-family:var(--mono);font-size:10.5px;color:#4f5e77;width:18px}
+.nav-btn.active .nav-num{color:var(--green)}
+.nav-ok{margin-left:auto;color:var(--green)}
+.nav-ok svg{width:15px;height:15px}
+.nav-quiz{background:linear-gradient(90deg,rgba(0,212,255,.12),rgba(0,255,136,.12));border-color:rgba(0,212,255,.35);color:var(--cyan);font-weight:600}
+.side-box{margin-top:auto;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:var(--muted)}
+.side-box b{color:var(--text)}
+.bar{height:6px;background:#1a2436;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .5s}
+/* Main */
+.main{padding:26px 34px 60px;max-width:1180px;width:100%}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:18px}
+.topline .crumb span{color:var(--green)}
+.pill{border:1px solid var(--border);border-radius:30px;padding:4px 12px;background:var(--panel2)}
+h1,h2,h3,h4{line-height:1.2}
+/* Home */
+.hero{background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(0,212,255,.05) 50%,rgba(255,59,92,.05));border:1px solid var(--border);border-radius:18px;padding:30px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,136,.18),transparent 70%)}
+.hero .kicker{font-family:var(--mono);color:var(--green);font-size:12px;letter-spacing:2px}
+.hero h1{font-size:clamp(26px,4vw,40px);font-weight:900;margin:8px 0 10px}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero p{color:var(--muted);max-width:720px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;font-weight:600;font-size:14px;transition:.15s}
+.btn svg{width:17px;height:17px}
+.btn:hover{transform:translateY(-1px);border-color:#334563}
+.btn-green{background:var(--green);color:#002914;border-color:var(--green)}
+.btn-green:hover{box-shadow:0 0 22px rgba(0,255,136,.4);border-color:var(--green)}
+.btn-red{background:rgba(255,59,92,.12);color:var(--red);border-color:rgba(255,59,92,.5)}
+.btn-cyan{background:rgba(0,212,255,.1);color:var(--cyan);border-color:rgba(0,212,255,.45)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 26px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px}
+.stat b{font-family:var(--mono);font-size:24px;color:var(--green);display:block}
+.stat span{font-size:12.5px;color:var(--muted)}
+.sec-title{display:flex;align-items:center;gap:10px;font-size:19px;margin:26px 0 12px}
+.sec-title svg{color:var(--green)}
+.grid9{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mcard{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:.18s;position:relative}
+.mcard:hover{border-color:rgba(0,255,136,.45);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mcard .mc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mc-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,59,92,.1);color:var(--red);border:1px solid rgba(255,59,92,.3)}
+.mcard h4{font-size:16px}
+.mcard small{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.mcard p{font-size:13px;color:var(--muted)}
+.mcard .done{position:absolute;top:12px;right:12px;color:var(--green)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
+table.cmp th{background:#0f1828;color:var(--muted);text-align:left;padding:10px 12px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+table.cmp td{padding:10px 12px;border-top:1px solid var(--border)}
+table.cmp td:first-child{font-weight:700}
+.y{color:var(--red);font-weight:700}.n{color:var(--green);font-weight:700}.v{color:var(--amber);font-weight:700}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mem div{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--cyan);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.mem b{color:var(--cyan)}
+.disclaimer{margin-top:26px;font-size:12.5px;color:var(--muted);border:1px dashed var(--border);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.disclaimer svg{color:var(--green);flex-shrink:0;width:18px}
+/* Module */
+.mw-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;position:relative;overflow:hidden}
+.mw-head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.mw-ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.35);color:var(--red)}
+.mw-ic svg{width:32px;height:32px}
+.mw-head .kicker{font-family:var(--mono);font-size:11.5px;color:var(--green);letter-spacing:2px}
+.mw-head h1{font-size:clamp(26px,3.5vw,34px);font-weight:900}
+.mw-head .en{color:var(--muted);font-size:14px;font-weight:500;margin-left:6px}
+.mw-head p.tl{color:var(--muted);font-size:14.5px;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--border);color:var(--muted);background:var(--panel2)}
+.risk{margin-left:auto;text-align:right}
+.risk small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:1.5px}
+.risk-bars{display:flex;gap:4px;margin:6px 0 4px;justify-content:flex-end}
+.risk-bars i{width:22px;height:8px;border-radius:3px;background:#1d283b}
+.risk-bars i.on{background:var(--red);box-shadow:0 0 8px rgba(255,59,92,.6)}
+.risk b{color:var(--red);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px}
+.card h3{display:flex;align-items:center;gap:9px;font-size:15.5px;margin-bottom:10px}
+.card h3 .num{font-family:var(--mono);font-size:11px;color:var(--bg);background:var(--green);border-radius:6px;padding:2px 6px}
+.card h3 svg{width:18px;height:18px}
+.card.c1 h3 svg{color:var(--cyan)}.card.c2 h3 svg{color:var(--amber)}.card.c3 h3 svg{color:var(--red)}.card.c4 h3 svg{color:var(--green)}
+.card p{font-size:14px;color:#c8d4e6}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.card li{font-size:13.8px;color:#c8d4e6;padding-left:20px;position:relative}
+.card li::before{content:"›";position:absolute;left:4px;top:-1px;font-weight:800;color:var(--green);font-size:16px}
+.card.c2 li::before{color:var(--amber)}.card.c3 li::before{color:var(--red)}
+.card li b,.card p b{color:var(--text)}
+.analogy{margin-top:12px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.25);border-radius:12px;padding:12px;font-size:13.8px;display:flex;gap:10px}
+.analogy svg{color:var(--cyan);flex-shrink:0;width:20px}
+.analogy b{color:var(--cyan)}
+.exam{margin-top:14px;background:linear-gradient(90deg,rgba(255,176,32,.1),rgba(255,176,32,.03));border:1px solid rgba(255,176,32,.4);border-radius:14px;padding:14px 16px;display:flex;gap:12px;font-size:14px}
+.exam svg{color:var(--amber);flex-shrink:0}
+.exam b{color:var(--amber)}
+/* Lab */
+.lab{margin-top:18px;background:var(--panel);border:1px solid rgba(0,255,136,.25);border-radius:18px;padding:18px;box-shadow:0 0 40px rgba(0,255,136,.04)}
+.lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.lab-head h2{font-size:18px;display:flex;align-items:center;gap:9px}
+.lab-head h2 svg{color:var(--green)}
+.lab-head p{font-size:13.5px;color:var(--muted);max-width:720px;margin-top:4px}
+.lab-status{font-family:var(--mono);font-size:11.5px;padding:5px 10px;border-radius:20px;border:1px solid rgba(0,255,136,.4);color:var(--green);background:rgba(0,255,136,.06);white-space:nowrap}
+.lab-status.run{border-color:rgba(255,59,92,.5);color:var(--red);background:rgba(255,59,92,.08);animation:blink 1.2s infinite}
+.screen{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#05080f}
+.screen-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0d1422;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.screen-body{position:relative;height:410px;overflow:hidden;background:radial-gradient(circle at 50% 0%,#0c1424,#05080f 70%)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.term{background:#03060b;border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:12.3px;height:170px;overflow-y:auto;padding:10px 12px}
+.term-h{font-family:var(--mono);font-size:11px;color:#56657e;letter-spacing:1.5px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.term-h svg{width:14px;height:14px}
+.ln{white-space:pre-wrap;word-break:break-word;color:#b9c6da;animation:fadein .25s}
+.ln .ts{color:#3f4d64;margin-right:8px}
+.ln.ok{color:var(--green)}.ln.warn{color:var(--amber)}.ln.bad{color:var(--red)}.ln.info{color:var(--cyan)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+/* Mini browser */
+.mini-browser{position:relative;border-radius:8px;background:#f4f6fa;color:#1d2433;overflow:hidden;display:flex;flex-direction:column}
+.mini-browser.full{position:absolute;inset:12px}
+.mb-url{background:#e1e6ee;padding:6px 10px;font:11.5px var(--mono);color:#3b4456;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.mb-url svg{width:13px;height:13px;color:#16a34a}
+.mb-url.warnurl{color:#b45309}
+.mb-page{padding:16px;flex:1;overflow:auto}
+.skel{height:10px;background:#dde3ec;border-radius:4px;margin:9px 0}
+.news h4{font-size:17px;margin-bottom:8px}
+.news .hero-img{height:80px;border-radius:8px;background:linear-gradient(135deg,#c7d6f0,#e8eef8);margin:10px 0}
+/* Spyware */
+.spy{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%;padding:12px}
+.spy .mini-browser{height:100%}
+.bank-logo{display:flex;align-items:center;gap:8px;font-weight:800;color:#1d4ed8;font-size:17px;margin-bottom:12px}
+.spy label{font-size:12px;font-weight:600;color:#3b4456}
+.spy input{width:100%;padding:8px 10px;border:1px solid #c5cdda;border-radius:6px;margin:4px 0 10px;font:14px 'Inter';background:#fff;color:#111}
+.spy input:focus{outline:2px solid #93b4f5}
+.bank-btn{background:#1d4ed8;color:#fff;border:0;padding:9px;border-radius:6px;width:100%;font-weight:700;cursor:pointer}
+.fine{font-size:11px;color:#6b7280;margin-top:8px}
+.spy-attacker{background:#060b12;border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;opacity:.45;filter:grayscale(1);transition:.5s;min-height:0}
+.spy-attacker.on{opacity:1;filter:none;border-color:rgba(255,59,92,.55);box-shadow:inset 0 0 30px rgba(255,59,92,.12)}
+.radar{position:relative;width:88px;height:88px;border-radius:50%;margin:0 auto;border:1px solid rgba(0,255,136,.45);background:radial-gradient(circle,rgba(0,255,136,.12),transparent 70%);display:grid;place-items:center;overflow:hidden;color:var(--green);flex-shrink:0}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,255,136,.6),transparent 70deg);opacity:0}
+.on .radar-sweep{opacity:1;animation:spin 2s linear infinite}
+.radar-ring{position:absolute;border:1px solid rgba(0,255,136,.2);border-radius:50%}.r1{inset:14px}.r2{inset:28px}
+.radar svg{position:relative;z-index:2;width:26px;height:26px}
+.on .radar svg{color:var(--red);animation:eye 2.4s infinite}
+.atk-title{text-align:center;font:700 11px var(--mono);letter-spacing:2px;color:var(--red)}
+.keylog{flex:1;min-height:60px;background:#02050a;border:1px solid #182234;border-radius:6px;padding:8px;font:13px var(--mono);color:var(--green);overflow:auto;word-break:break-all}
+.keylog .dim{color:#4f5e77;font-size:12px}
+.kl-field{color:var(--cyan);font-size:11px;margin-top:4px;display:block}
+.kl-key{display:inline-block;animation:popk .3s}
+.kl-key.sp{color:var(--amber)}
+.atk-stats{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted)}
+.atk-stats b{color:var(--red)}
+/* Adware */
+.adw{position:absolute;inset:0}
+.ad-toolbar{background:linear-gradient(90deg,#ffde59,#ff9f1c);color:#3a2600;font-size:11.5px;font-weight:800;padding:5px 10px;white-space:nowrap;overflow:hidden}
+.ad-counter{position:absolute;right:20px;bottom:20px;z-index:9999;background:rgba(40,0,10,.9);border:1px solid var(--red);color:var(--red);font:12px var(--mono);padding:5px 12px;border-radius:20px;display:none}
+.ad-counter.on{display:block}
+.ad-layer{position:absolute;inset:0;pointer-events:none}
+.popup{pointer-events:auto;position:absolute;width:236px;background:#fff;color:#111;border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.65);border:3px solid var(--ac);animation:popin .35s cubic-bezier(.2,1.6,.4,1);overflow:hidden;transition:left .25s,top .25s}
+.pop-head{background:var(--ac);color:#000;font-size:11px;font-weight:800;display:flex;justify-content:space-between;align-items:center;padding:3px 6px}
+.pop-x{background:#000;color:#fff;border:0;width:20px;height:20px;border-radius:4px;cursor:pointer;font-size:11px}
+.pop-body{padding:10px;text-align:center}
+.pop-ic{font-size:28px;line-height:1.2}
+.pop-big{font-weight:900;font-size:15.5px;margin:3px 0}
+.pop-sub{font-size:12px;color:#444}
+.pop-cta{margin-top:8px;background:var(--ac);border:0;padding:7px 12px;border-radius:6px;font-weight:900;cursor:pointer;animation:wiggle 1.2s infinite}
+/* SVG networks */
+svg.net{width:100%;height:100%;display:block}
+.zone{fill:rgba(255,255,255,.015);stroke:#22304a;stroke-dasharray:5 5}
+.zone-lbl{fill:#5b6b85;font:11px 'JetBrains Mono';letter-spacing:2px}
+.link{stroke:#2a3a55;stroke-width:2.5;transition:stroke .3s}
+.link.hot{stroke:var(--red);stroke-width:3.5}
+.link.dead{stroke:#5a1a2a}
+.node circle{fill:#0d1626;stroke:#33486d;stroke-width:2.5;transition:.4s}
+.node .emo{font-size:24px;text-anchor:middle;dominant-baseline:middle}
+.node .lbl{fill:#a9b8cf;font:600 11.5px 'Inter';text-anchor:middle}
+.node .sub{fill:#5f6f89;font:10px 'JetBrains Mono';text-anchor:middle}
+.node.atk circle{stroke:var(--red);fill:#1d0a10}
+.node.pwn circle,.node.inf circle{stroke:var(--red);fill:#2a0a12;animation:pulsered 1.2s infinite}
+.node.inf .sub,.node.pwn .sub{fill:var(--red)}
+.node.patched circle{stroke:var(--green);fill:#06231a}
+.node.patched .sub{fill:var(--green)}
+.node.shield circle{animation:shieldflash .6s}
+.fw-lbl{fill:var(--red);font:700 11px 'JetBrains Mono';letter-spacing:2px;text-anchor:middle}
+.tunnel{fill:none;stroke:var(--red);stroke-width:3;stroke-dasharray:10 8;opacity:0;transition:opacity .8s}
+.tunnel.on{opacity:1;animation:dash 1s linear infinite}
+.blockx{fill:var(--red);font:900 30px 'Inter';text-anchor:middle;opacity:0}
+.blockx.show{animation:flashx 1.1s}
+.svgnote{fill:#7d8ca5;font:11px 'JetBrains Mono';text-anchor:middle}
+.pkt{filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}
+/* Files (ransomware/virus) */
+.rw{position:absolute;inset:0;padding:12px}
+.explorer{background:#0d1422;border:1px solid var(--border);border-radius:8px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.ex-head{padding:8px 12px;border-bottom:1px solid var(--border);font:12px var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;padding:14px;overflow:auto}
+.file{background:#111b2c;border:1px solid #1d2a40;border-radius:9px;padding:12px 6px 10px;text-align:center;transition:.3s;position:relative}
+.f-ic{font-size:30px;line-height:1.1}
+.f-n{font-size:11.5px;margin-top:6px;word-break:break-all;color:#c9d6ea}
+.f-s{font:10px var(--mono);color:#5f6f89;margin-top:2px}
+.ftag{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font:700 9px var(--mono);padding:1px 6px;border-radius:8px;white-space:nowrap}
+.file.enc,.file.inf{background:#2a0a12;border-color:var(--red);animation:shake .4s}
+.file.enc .f-n,.file.inf .f-n{color:var(--red)}
+.file.inf .ftag{background:var(--red);color:#fff}
+.file.host{border-color:var(--amber);cursor:pointer;box-shadow:0 0 14px rgba(255,176,32,.2)}
+.file.host .ftag{background:var(--amber);color:#2a1a00}
+.file.skip{border-color:rgba(0,255,136,.5)}
+.file.skip .ftag{background:var(--green);color:#002914}
+.ransom{position:absolute;inset:0;z-index:20;padding:14px 18px;overflow:auto;text-align:center;color:#fff;background:radial-gradient(circle at 50% 10%,#8a001c,#2a0008 75%);animation:fadein .6s}
+.rn-ic{font-size:40px;animation:bigpulse 1.4s infinite;display:inline-block}
+.ransom h3{font-size:19px;font-weight:900;letter-spacing:.5px;margin:4px 0 6px}
+.ransom p{font-size:12.5px;color:#ffd3da;max-width:520px;margin:0 auto}
+.rn-timer{margin:10px auto;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:6px;max-width:340px}
+.rn-timer span{font-size:11px;color:#ffb3c0}
+.rn-timer b{display:block;font:700 30px var(--mono);color:#ffdf6b;text-shadow:0 0 14px rgba(255,223,107,.5)}
+.rn-pay{font-size:12.5px}
+.rn-pay code{display:inline-block;margin-top:4px;background:#0008;padding:4px 8px;border-radius:6px;font:11.5px var(--mono);color:#ffdf6b}
+.rn-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.rn-btn{border:0;padding:9px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px}
+.rn-btn.pay{background:#ffdf6b;color:#3a2600}
+.rn-btn.bak{background:var(--green);color:#002914}
+.rn-msg{margin:10px auto 0;max-width:520px;font-size:12.5px;text-align:left}
+.rn-msg div{background:#000a;border-left:3px solid var(--amber);padding:8px 10px;border-radius:6px}
+/* Scareware */
+.scare{position:absolute;inset:0;z-index:20;border:4px solid var(--red);animation:scbg 1s steps(1) infinite;overflow:auto;text-align:center;padding:16px 14px 50px;color:#fff}
+.sc-top{font:700 11px var(--mono);letter-spacing:1.5px;color:#ffb3c0;margin-bottom:4px}
+.sc-siren{font-size:38px;display:inline-block;animation:bigpulse .9s infinite}
+.scare h3{font-size:22px;font-weight:900;margin:2px 0 6px}
+.sc-blink{animation:scblink 1s steps(1) infinite}
+.scare p{font-size:12.5px;color:#ffd3da;max-width:520px;margin:0 auto}
+.sc-bar{height:10px;max-width:420px;margin:10px auto 4px;background:#0007;border-radius:6px;overflow:hidden}
+.sc-bar div{height:100%;width:0;background:linear-gradient(90deg,#ff3b5c,#ffdf00);transition:width .1s}
+.sc-list{max-height:62px;overflow:auto;font:10.5px var(--mono);color:#ff9aa9;text-align:left;background:#0007;border-radius:6px;padding:6px 8px;margin:6px auto 10px;max-width:420px}
+.sc-cta{background:#ffdf00;color:#000;font-weight:900;padding:12px 18px;border:0;border-radius:8px;font-size:15px;cursor:pointer;animation:bigpulse .9s infinite}
+.sc-phone{font-size:11.5px;color:#ffb3c0;margin-top:8px}
+.sc-close{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:6px;border:1px solid #fff5;background:#0006;color:#fff;cursor:pointer}
+.sc-esc{position:absolute;left:8px;bottom:8px;font:600 11px 'Inter';background:#06101c;color:var(--green);border:1px solid var(--green);padding:6px 10px;border-radius:8px;cursor:pointer}
+.sc-fake{background:#fff;color:#111;border-radius:10px;max-width:400px;margin:6px auto;padding:12px;text-align:left;font-size:13px}
+.sc-fake input{width:100%;padding:6px 8px;margin:4px 0;border:1px solid #ccc;border-radius:5px;background:#eee}
+.reveal{background:#03120c;border:1px solid var(--green);color:#cfffe6;border-radius:10px;padding:10px 12px;max-width:440px;margin:8px auto;text-align:left;font-size:12.5px}
+.reveal b{color:var(--green)}
+.reveal ul{margin:6px 0 0 18px}
+.toast-ok{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--green);font-weight:700}
+.toast-ok div{background:#03120c;border:1px solid var(--green);border-radius:14px;padding:18px;max-width:420px}
+/* Rootkit */
+.rk{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tm-head{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:12px;background:#0d1422;padding:8px 10px;border-radius:8px;border:1px solid var(--border)}
+.tm-head b{font-family:var(--mono)}
+.av-ok{color:var(--green)}.av-bad{color:var(--red);font-weight:700}
+.cpu-hot{color:var(--red);animation:blink 1s infinite}
+.tm-wrap{flex:1;overflow:auto;border:1px solid var(--border);border-radius:8px}
+table.tm{width:100%;border-collapse:collapse;font:11.8px var(--mono);min-width:460px}
+table.tm th{position:sticky;top:0;background:#0f1828;color:var(--muted);text-align:left;padding:6px 8px;font-weight:500}
+table.tm td{padding:5px 8px;border-top:1px solid #142036;color:#b9c6da}
+table.tm tr.mal td{color:var(--red);background:rgba(255,59,92,.08)}
+table.tm tr.newrow{animation:fadein .6s}
+table.tm tr.vanish{opacity:0;transition:opacity 1.2s}
+table.tm tr.rev td{background:rgba(255,176,32,.08);color:var(--amber)}
+.rtag{font:700 9.5px var(--mono);padding:1px 6px;border-radius:8px;background:var(--red);color:#fff;margin-left:6px}
+.rk-act{display:flex;justify-content:center}
+/* Virus dialog */
+.dlg-wrap{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:10;animation:fadein .3s}
+.dlg{background:#f3f5f9;color:#111;border-radius:10px;width:min(350px,90%);overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.dlg-h{background:#dde3ee;padding:8px 12px;font-weight:700;font-size:13px}
+.dlg p{padding:14px 12px 10px;font-size:13px}
+.dlg-b{display:flex;gap:8px;padding:0 12px 12px;justify-content:flex-end}
+.dbtn{border:0;padding:8px 12px;border-radius:6px;font-weight:700;cursor:pointer;font-size:13px}
+.dbtn.run{background:#dc2626;color:#fff}.dbtn.cancel{background:#d5dbe6;color:#111}
+/* Troyano */
+.tj-site{flex:1;background:linear-gradient(160deg,#2b0a5c,#0a1a4d);color:#fff;text-align:center;padding:14px;overflow:auto}
+.tj-badge{display:inline-block;font:700 10.5px var(--mono);background:#16a34a;padding:3px 10px;border-radius:20px}
+.tj-game{font-size:52px;line-height:1.3}
+.tj-site h4{font-size:17px}
+.tj-stars{color:#ffd54a;font-size:12.5px;margin:2px 0 10px}
+.tj-btn{background:linear-gradient(90deg,#00ff88,#00d4ff);color:#001;font-weight:900;border:0;padding:12px 20px;border-radius:30px;cursor:pointer;font-size:15px;box-shadow:0 0 25px rgba(0,255,136,.45)}
+.tj-btn.live{animation:bigpulse 1s infinite}
+.tj-hint{font-size:12px;color:#c4d2ff;margin-top:10px}
+.tj-inst{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);width:min(330px,88%);background:#f3f5f9;color:#111;border-radius:10px;z-index:10;box-shadow:0 20px 40px rgba(0,0,0,.6);overflow:hidden;animation:fadein .4s}
+.tj-inst .dlg-h{display:flex;justify-content:space-between}
+.tj-inst .body{padding:12px;font-size:13px}
+.prog{height:10px;background:#d7dde8;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .5s}
+.tj-con{position:absolute;right:10px;bottom:10px;width:min(420px,94%);height:170px;background:rgba(0,0,0,.93);border:1px solid var(--red);border-radius:8px;z-index:12;font:11.3px var(--mono);color:var(--green);display:flex;flex-direction:column;animation:slideup .5s;box-shadow:0 0 30px rgba(255,59,92,.25)}
+.con-h{background:#2a0a12;color:#ff8da0;padding:5px 8px;font-size:10.5px;font-weight:700}
+.con-b{padding:8px;overflow:auto;flex:1}
+/* Worm */
+.wm{position:absolute;inset:0}
+.wm-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:5;font:11.5px var(--mono)}
+.hud{background:rgba(13,20,34,.9);border:1px solid var(--border);border-radius:20px;padding:4px 10px;display:flex;align-items:center;gap:6px}
+.hud b{color:var(--red)}.hud b.g{color:var(--green)}
+.bw{width:80px;height:6px;background:#1b2638;border-radius:4px;overflow:hidden}
+.bw div{height:100%;background:var(--red);width:0;transition:width .3s}
+.patch-opt{cursor:pointer;color:var(--green)}
+.patch-opt input{accent-color:#00ff88}
+/* Quiz */
+.quiz{max-width:860px}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:16px 0 8px}
+.q-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px}
+.q-scn{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:1.5px;margin-bottom:8px}
+.q-text{font-size:16.5px;font-weight:600;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);cursor:pointer;font-size:14.5px;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--cyan);background:rgba(0,212,255,.05)}
+.opt:disabled{cursor:default}
+.opt .L{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#1a2436;font:700 12px var(--mono);margin-right:10px;color:var(--muted)}
+.opt.right{border-color:var(--green);background:rgba(0,255,136,.07)}
+.opt.right .L{background:var(--green);color:#002914}
+.opt.wrong{border-color:var(--red);background:rgba(255,59,92,.08)}
+.opt.wrong .L{background:var(--red);color:#fff}
+.opt.dim{opacity:.75}
+.why{display:block;margin-top:8px;font-size:13px;color:var(--muted);padding-left:34px}
+.opt.right .why{color:#aef5cf}.opt.wrong .why{color:#ffb3c0}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.fb.ok{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.4)}
+.fb.ko{background:rgba(255,59,92,.08);border:1px solid rgba(255,59,92,.4)}
+.fb svg{flex-shrink:0}
+.fb.ok svg{color:var(--green)}.fb.ko svg{color:var(--red)}
+.q-nav{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+.result{text-align:center;padding:30px 20px}
+.score-ring{width:150px;height:150px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--p)*1%),#1a2436 0)}
+.score-ring div{width:122px;height:122px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 30px var(--mono)}
+.review{text-align:left;margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.review div{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.review .rv-ok{color:var(--green)}.review .rv-ko{color:var(--red)}
+.review a{color:var(--cyan);cursor:pointer;white-space:nowrap;font-size:12.5px;text-decoration:underline}
+/* Animations */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes eye{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes popk{from{transform:scale(1.8);color:#fff}to{transform:scale(1)}}
+@keyframes popin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes slideup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes bigpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes blink{50%{opacity:.45}}
+@keyframes dash{to{stroke-dashoffset:-36}}
+@keyframes flashx{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes pulsered{0%,100%{stroke-width:2.5}50%{stroke-width:6}}
+@keyframes shieldflash{0%{stroke-width:2.5}50%{stroke-width:9}100%{stroke-width:2.5}}
+@keyframes scbg{0%{background:#1a0008}50%{background:#420013}}
+@keyframes scblink{0%{color:#fff}50%{color:#ffdf00}}
+/* Responsive */
+@media (max-width:980px){
+ .app{grid-template-columns:1fr}
+ .sidebar{position:sticky;top:0;height:auto;z-index:50;padding:10px 12px;gap:8px;border-right:0;border-bottom:1px solid var(--border)}
+ .nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+ .nav-sec,.side-box{display:none}
+ .nav-btn{width:auto;white-space:nowrap;flex-shrink:0;padding:7px 10px;font-size:13px}
+ .main{padding:18px 14px 50px}
+ .cards{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+ .screen-body{height:540px}
+ .spy{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .spy .mini-browser{height:auto}
+ .risk{margin-left:0;text-align:left}.risk-bars{justify-content:flex-start}
+ .hero{padding:22px}
+}
+/* ===== InfiltraLab extras ===== */
+.vecs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.vec{background:var(--panel2);border:1px solid var(--border);border-top:3px solid var(--amber);border-radius:12px;padding:12px;font-size:13px;color:#c8d4e6}
+.vec b{display:block;color:var(--amber);margin-bottom:4px;font-size:14px}
+.vec i{display:block;font-size:12px;color:var(--muted);margin-top:6px;font-style:normal}
+.xcs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.xc{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.2s;align-self:start}
+.xc:hover{border-color:#334563}
+.xc.open{border-color:rgba(0,212,255,.5);grid-column:1/-1}
+.xc-h{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--text);padding:14px;cursor:pointer;text-align:left;font-size:15px;font-weight:700}
+.xc-h svg{color:var(--cyan);width:20px;height:20px}
+.xc-h small{margin-left:auto;font:11px var(--mono);color:var(--muted);font-weight:500}
+.xc-b{display:none;padding:0 14px 14px;gap:10px;grid-template-columns:repeat(3,1fr)}
+.xc.open .xc-b{display:grid}
+.xc-c{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#c8d4e6}
+.xc-c h5{font:700 11px var(--mono);letter-spacing:1.5px;margin-bottom:5px;color:var(--cyan)}
+.xc-c.ex h5{color:var(--amber)}.xc-c.df h5{color:var(--green)}
+.chat{background:#05080f;border:1px solid var(--border);border-radius:12px;height:470px;display:flex;flex-direction:column;overflow:hidden}
+.chat-h{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:#0d1422;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.chat-b{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:13.5px;animation:fadein .3s}
+.msg small{display:block;font:10.5px var(--mono);color:var(--muted);margin-bottom:3px}
+.msg.atk{background:#2a0a12;border:1px solid rgba(255,59,92,.4);align-self:flex-start}
+.msg.me{background:#06231a;border:1px solid rgba(0,255,136,.35);align-self:flex-end}
+.msg.sys{align-self:center;max-width:94%;font-size:12.5px;background:#0d1422;border:1px dashed var(--border);color:#c8d4e6}
+.msg.sys.ok{border-color:var(--green);color:#aef5cf}.msg.sys.ko{border-color:var(--red);color:#ffb3c0}
+.chat-o{border-top:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:7px;max-height:200px;overflow:auto;min-height:50px}
+.chat-o .opt{padding:9px 12px;font-size:13.5px}
+.sw{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid rgba(0,255,136,.4);background:rgba(0,255,136,.06);color:var(--green);font-weight:600;font-size:14px;cursor:pointer}
+.sw input{accent-color:#00ff88;width:16px;height:16px}
+.node.down circle{stroke:var(--red);fill:#2a0a12;animation:pulsered 1s infinite}
+.node.bot circle{stroke:var(--amber);fill:#2a1d06}
+.node.ok circle{stroke:var(--green)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.panel{background:#05080f;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:12.5px var(--mono);min-height:110px;color:#b9c6da}
+.panel h6{font:700 11px var(--mono);letter-spacing:1.5px;margin-bottom:6px;color:var(--cyan)}
+.panel.bad{border-color:rgba(255,59,92,.45)}.panel.bad h6{color:var(--red)}
+.panel div{margin:3px 0;animation:fadein .3s;word-break:break-word}
+.panel .r{color:var(--red)}.panel .g{color:var(--green)}.panel .a{color:var(--amber)}
+.serp{position:relative;background:#f4f6fa;color:#1d2433;padding:14px;height:100%;overflow:auto}
+.sbar{display:flex;align-items:center;gap:8px;border:1px solid #c5cdda;border-radius:30px;padding:8px 14px;background:#fff;margin-bottom:6px;font-size:14px}
+.sinfo{font-size:12px;color:#6b7280;margin:0 0 8px 4px}
+.res{padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:5px;border:1px solid transparent}
+.res:hover{background:#e9eef7;border-color:#c5cdda}
+.res .u{font-size:12px;color:#166534;font-family:var(--mono)}
+.res .t{color:#1a0dab;font-size:16.5px;font-weight:500}
+.res .d{font-size:12.5px;color:#4b5563}
+.res.good{background:#dcfce7;border-color:#16a34a}.res.bad{background:#fee2e2;border-color:#dc2626}.res.mid{background:#fef9c3;border-color:#ca8a04}
+.res .why{display:none;font-size:12px;margin-top:6px;padding:6px 8px;border-radius:6px;background:#fff;color:#111}
+.res.show .why{display:block}
+.pws{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.pw{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);cursor:pointer;font:16px var(--mono);transition:.15s;color:var(--text);text-align:left;width:100%}
+.pw:hover{border-color:var(--cyan)}
+.pw .rk{width:28px;height:28px;border-radius:8px;background:#1a2436;display:grid;place-items:center;font:700 14px var(--mono);color:var(--muted);flex-shrink:0}
+.pw.ranked{border-color:var(--cyan)}.pw.ranked .rk{background:var(--cyan);color:#001}
+.pw.right{border-color:var(--green);background:rgba(0,255,136,.07)}.pw.right .rk{background:var(--green);color:#002914}
+.pw.wrong{border-color:var(--red);background:rgba(255,59,92,.07)}.pw.wrong .rk{background:var(--red);color:#fff}
+.pw .tm{margin-left:auto;font-size:12px;color:var(--amber);text-align:right}
+.pw .sp{display:block;font-size:10.5px;color:var(--muted)}
+.codebox{background:#03060b;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:12px var(--mono);color:var(--green);margin-top:8px;white-space:pre-wrap;word-break:break-all;line-height:1.5}
+.codebox .r{color:var(--red)}.codebox .a{color:var(--amber)}.codebox .c{color:var(--cyan)}.codebox .m{color:#5f6f89}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.stg{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600}
+.stg b{font:700 11px var(--mono);color:var(--cyan)}
+.stg.on{border-color:var(--red);color:var(--text);background:rgba(255,59,92,.08)}
+.stg-d{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:10px;padding:12px 14px;font-size:13.5px;color:#c8d4e6;min-height:80px}
+.scn{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:12px}
+.scn h4{font-size:15px;margin-bottom:6px;color:var(--cyan)}
+.scn p{font-size:14px;color:#c8d4e6}
+select.sel{width:100%;padding:10px 12px;border-radius:10px;background:#0d1422;color:var(--text);border:1px solid var(--border);font:14px 'Inter',sans-serif;margin:10px 0}
+select.sel:disabled{opacity:.7}
+.exp{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.exp div{font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:#c8d4e6}
+.exp .k{border-color:var(--green);background:rgba(0,255,136,.07);color:#aef5cf}
+.exp .w{border-color:rgba(255,59,92,.5);background:rgba(255,59,92,.07);color:#ffb3c0}
+.exp .p{border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.07);color:#ffd9a0}
+.pts{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:var(--muted)}
+.pts .big{font:800 24px var(--mono);color:var(--green)}
+.pts b{color:var(--text)}
+.ptoast{position:fixed;right:20px;bottom:20px;z-index:9999;background:#03120c;border:1px solid var(--green);color:var(--green);padding:10px 16px;border-radius:12px;font:700 14px var(--mono);animation:slideup .4s;box-shadow:0 0 30px rgba(0,255,136,.25)}
+.badge-final{text-align:center;padding:22px;border:1px solid var(--green);border-radius:16px;background:linear-gradient(135deg,rgba(0,255,136,.1),rgba(0,212,255,.06));margin-top:14px}
+.badge-final .big{font:900 34px var(--mono);color:var(--green)}
+.badge-final h3{font-size:20px;margin:4px 0}
+@media (max-width:980px){.vecs{grid-template-columns:repeat(2,1fr)}.xcs{grid-template-columns:1fr}.xc-b{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media (max-width:640px){.vecs{grid-template-columns:1fr}.chat{height:520px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar">
+  <div class="brand" onclick="go('home')"><div class="brand-ic"><i data-lucide="shield-alert"></i></div><div><b>InfiltraLab</b><small>// métodos_de_infiltración</small></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-box" id="sideBox"></div>
+ </aside>
+ <main class="main" id="main"></main>
+</div>
+
+<script>
+/* ===== Núcleo ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rand=(a,b)=>Math.random()*(b-a)+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const SVGNS='http://www.w3.org/2000/svg';
+function icons(){try{if(window.lucide)lucide.createIcons();}catch(e){}}
+const store={get(k,d){try{const v=localStorage.getItem('ilab_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('ilab_'+k,JSON.stringify(v));}catch(e){}}};
+
+const ACTS={pre:{m:1,p:5},tail:{m:1,p:5},quid:{m:1,p:5},chat1:{m:1,p:10},chat2:{m:1,p:10},chat3:{m:1,p:10},
+ dos:{m:2,p:5},ddos:{m:2,p:5},filt:{m:2,p:10},mitm:{m:3,p:5},mitmo:{m:3,p:10},seo:{m:4,p:15},
+ sort:{m:5,p:20},cafe:{m:5,p:15},f1:{m:6,p:15},f2:{m:6,p:15},f3:{m:6,p:15}};
+const MAXP=Object.values(ACTS).reduce((s,a)=>s+a.p,0);
+const state={done:new Set(store.get('done',[]))};
+const pts=()=>[...state.done].reduce((s,k)=>s+(ACTS[k]?ACTS[k].p:0),0);
+const RANKS=[[0,'Novato'],[40,'Analista'],[90,'Defensor'],[140,'Guardián']];
+function rankName(){let r=RANKS[0][1];RANKS.forEach(x=>{if(pts()>=x[0])r=x[1];});return r;}
+function toast(msg){const t=document.createElement('div');t.className='ptoast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+function award(id){if(state.done.has(id)||!ACTS[id])return;state.done.add(id);store.set('done',[...state.done]);toast('+'+ACTS[id].p+' Puntos de Defensor');renderNav();}
+const modDone=m=>Object.keys(ACTS).filter(k=>ACTS[k].m===m).every(k=>state.done.has(k));
+const modPts=m=>Object.keys(ACTS).filter(k=>ACTS[k].m===m).reduce((s,k)=>s+ACTS[k].p,0);
+
+const Sim={gen:0,timers:[],
+ after(ms,fn){const g=this.gen;const t=setTimeout(()=>{if(g===this.gen)fn();},ms);this.timers.push(t);return t;},
+ every(ms,fn){const g=this.gen;const t=setInterval(()=>{if(g===this.gen)fn();},ms);this.timers.push(t);return t;},
+ clear(){this.gen++;this.timers.forEach(t=>{clearTimeout(t);clearInterval(t);});this.timers=[];}};
+
+function log(msg,type){const term=$('#term');if(!term)return;const d=new Date();const ts=d.toTimeString().slice(0,8);
+ const l=document.createElement('div');l.className='ln '+(type||'');const s=document.createElement('span');s.className='ts';s.textContent=ts;
+ l.appendChild(s);l.appendChild(document.createTextNode(msg));term.appendChild(l);term.scrollTop=term.scrollHeight;}
+function animatePacket(svg,pointAt,dur,color,done){const g=Sim.gen;const c=document.createElementNS(SVGNS,'circle');
+ c.setAttribute('r',6);c.setAttribute('fill',color);c.setAttribute('class','pkt');svg.appendChild(c);const t0=performance.now();
+ function step(now){if(g!==Sim.gen){c.remove();return;}const t=Math.min(1,(now-t0)/dur);const p=pointAt(t);
+  c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(t<1)requestAnimationFrame(step);else{c.remove();if(done)done();}}
+ requestAnimationFrame(step);}
+function nodeSVG(id,x,y,emo,lbl,sub,cls){return `<g class="node ${cls||''}" id="${id}"><circle cx="${x}" cy="${y}" r="28"/><text class="emo" x="${x}" y="${y+2}">${emo}</text><text class="lbl" x="${x}" y="${y+46}">${lbl}</text><text class="sub" x="${x}" y="${y+60}">${sub||''}</text></g>`;}
+function miniNode(id,x,y,emo,lbl,cls){return `<g class="node ${cls||''}" id="${id}"><circle cx="${x}" cy="${y}" r="19"/><text class="emo" style="font-size:17px" x="${x}" y="${y+1}">${emo}</text><text class="lbl" style="font-size:10px" x="${x}" y="${y+33}">${lbl}</text></g>`;}
+function screenWrap(id,label,inner){return `<div class="screen"><div class="screen-bar"><div class="dots"><i></i><i></i><i></i></div><span>${label}</span></div><div class="screen-body" id="${id}">${inner}</div></div>`;}
+function labShell(title,desc,inner,ctrls,withTerm){return `<section class="lab"><div class="lab-head"><div><h2><i data-lucide="flask-conical"></i>${title}</h2><p>${desc}</p></div><span class="lab-status" id="labStatus">● ENTORNO SEGURO</span></div>${inner}<div class="controls">${ctrls}</div>${withTerm?'<div class="term-h"><i data-lucide="terminal"></i>REGISTRO DE EVENTOS</div><div class="term" id="term"></div>':''}</section>`;}
+function setStatus(run,txt){const s=$('#labStatus');if(!s)return;s.className='lab-status'+(run?' run':'');s.textContent=txt||(run?'● ATAQUE EN CURSO':'● ENTORNO SEGURO');}
+function card(cls,num,ic,title,body){return `<div class="card ${cls}"><h3><span class="num">${num}</span><i data-lucide="${ic}"></i>${title}</h3>${body}</div>`;}
+function exam(txt){return `<div class="exam"><i data-lucide="target"></i><div><b>Tip de examen:</b> ${txt}</div></div>`;}
+function xc(id,ic,title,ref,ex,def,defn){return `<div class="xc" data-act="${id}"><button class="xc-h"><i data-lucide="${ic}"></i>${title}<small>${ref}</small></button><div class="xc-b"><div class="xc-c"><h5>¿CÓMO FUNCIONA?</h5>${def}</div><div class="xc-c ex"><h5>EJEMPLO</h5>${ex}</div><div class="xc-c df"><h5>CÓMO DEFENDERTE</h5>${defn}</div></div></div>`;}
+function bindXc(root){$$('.xc',root).forEach(x=>{$('.xc-h',x).onclick=()=>{const o=x.classList.toggle('open');if(o&&x.dataset.act)award(x.dataset.act);};});}
+
+/* ===== MÓDULO 1: Ingeniería social ===== */
+const CHAT=[
+ {a:'Hola, soy Carlos, de <b>Soporte de TI</b> de @Apollo. Detectamos un virus en tu equipo que está robando datos <b>ahora mismo</b>. Necesito conectarme en remoto YA. Descarga «QuickSupport» desde este enlace y dime el código de 9 dígitos.',
+  o:[{t:'¡Qué susto! Ya lo descargo y te paso el código.',ok:0,fb:'Dar acceso remoto equivale a entregar el control total de tu equipo. La <b>urgencia</b> es una táctica clásica para que no pienses.'},
+     {t:'Voy a colgar y llamar yo mismo al número oficial de Soporte de TI para confirmar.',ok:1,fb:'Verificar por un <b>canal independiente</b> (el número oficial, no el que te dan) rompe el pretexto del atacante.'},
+     {t:'Dime tu nombre completo y tu área, y luego lo hago.',ok:0,fb:'Esos datos los puede inventar o averiguar fácilmente (OSINT). Una respuesta convincente no demuestra identidad.'}]},
+ {a:'Entiendo tu desconfianza, pero soy el <b>director de TI</b> y tu jefe ya lo autorizó. Si pasan 5 minutos más, bloquearán tu cuenta y perderás tu bono. ¡Es una orden!',
+  o:[{t:'Si es una orden de dirección, procedo.',ok:0,fb:'Explotó la <b>autoridad</b>. Un cargo alto no cambia el procedimiento: nadie legítimo exige saltarse la verificación.'},
+     {t:'Reporto este intento al equipo de seguridad y no sigo la conversación.',ok:1,fb:'Reportar ayuda a proteger a otros empleados y permite bloquear al atacante.'},
+     {t:'Pídele a mi jefe que me escriba por correo.',ok:0,fb:'Mejor, pero sigues dentro del canal del atacante y el correo puede suplantarse. Corta y verifica por otro medio.'}]},
+ {a:'Sin problema. Como compensación te <b>regalo una licencia premium</b> de antivirus por un año. Solo confírmame tu usuario y contraseña para activarla.',
+  o:[{t:'¡Gratis! Mi usuario es…',ok:0,fb:'Esto es <b>quid pro quo</b> (algo a cambio de datos) y aprovecha la <b>codicia</b>. Nada «gratis» justifica dar credenciales.'},
+     {t:'No comparto mis credenciales con nadie, ni con TI. Fin de la conversación.',ok:1,fb:'TI real nunca pide tu contraseña. Cortar la conversación es la respuesta más segura.'},
+     {t:'Envíame el enlace de la licencia y lo reviso.',ok:0,fb:'Ese enlace probablemente sea phishing o descargue malware. No interactúes con ofertas no solicitadas.'}]}
+];
+function rSocial(box){
+ box.innerHTML=`<div class="cards">${card('c1','01','book-open','Concepto general y vectores humanos',`<p>La <b>ingeniería social</b> manipula a las <b>personas</b> (no a los sistemas) para que entreguen información, acceso o dinero. Es el método de infiltración más barato: engañar a alguien suele ser más fácil que vulnerar un firewall.</p><div class="analogy"><i data-lucide="lightbulb"></i><span><b>Analogía:</b> el ladrón no fuerza la puerta; toca el timbre disfrazado de técnico del gas y tú le abres.</span></div>
+ <div class="vecs"><div class="vec"><b>⏱ Urgencia</b>Presión de tiempo para impedir que pienses.<i>«Tienes 5 minutos»</i></div><div class="vec"><b>👔 Autoridad</b>Se hace pasar por jefe, policía o TI.<i>«Soy el director»</i></div><div class="vec"><b>🪞 Vanidad</b>Halaga o apela al ego y al estatus.<i>«Fuiste seleccionado»</i></div><div class="vec"><b>💰 Codicia</b>Premios, ofertas o regalos.<i>«Gana un iPhone gratis»</i></div></div>`).replace('class="card c1"','class="card c1" style="grid-column:1/-1"')}</div>
+ <h2 class="sec-title"><i data-lucide="layers"></i>Explora las 3 técnicas <small style="font:12px var(--mono);color:var(--muted)">(haz clic en cada tarjeta: +5 pts)</small></h2>
+ <div class="xcs">
+ ${xc('pre','venetian-mask','Pretexting (máscaras)','2.2.1','El atacante llama «del banco» y pide verificar tu número de cuenta por una supuesta actividad sospechosa.','Inventa una <b>identidad y un pretexto creíbles</b> (soporte, auditor, banco, RR. HH.) para ganarse tu confianza y sacarte datos.','Verifica por un <b>canal independiente</b>; nunca des datos en llamadas entrantes; usa políticas de verificación de identidad.')}
+ ${xc('tail','door-open','Tailgating / Piggybacking','2.2.1','Alguien con cajas en las manos te pide que le sostengas la puerta del centro de datos porque «olvidó su tarjeta».','Cruzar una <b>puerta segura detrás de alguien autorizado</b>. <i>Tailgating</i>: sin que lo note. <i>Piggybacking</i>: con su permiso (por amabilidad).','Una tarjeta = una persona; <b>torniquetes y mantraps</b>; escoltar a las visitas; cultura de preguntar y de decir «no».')}
+ ${xc('quid','gift','Quid Pro Quo','2.2.1','«Soporte técnico» te ofrece arreglar tu lentitud gratis si le das tu contraseña o instalas su herramienta.','Ofrece <b>algo a cambio de datos o acceso</b>: un servicio, un regalo, ayuda.','Desconfía de ofertas <b>no solicitadas</b>; TI nunca pide tu contraseña; usa solo canales oficiales de soporte.')}
+ </div>
+ ${exam('Palabras clave: <b>pretexto/identidad falsa → pretexting</b>; <b>seguir a alguien por una puerta → tailgating</b>; <b>algo gratis a cambio de datos → quid pro quo</b>. La mejor defensa es la <b>capacitación</b> y las <b>políticas de verificación</b>.')}
+ <section class="lab"><div class="lab-head"><div><h2><i data-lucide="message-square-warning"></i>Simulación: «Soporte TI» te escribe</h2><p>Un atacante intenta obtener acceso remoto a tu equipo. En cada paso elige la respuesta segura (+10 pts por acierto).</p></div><span class="lab-status" id="labStatus">● CONVERSACIÓN SEGURA</span></div>
+ <div class="chat"><div class="chat-h"><span>💬 Chat · «Carlos — Soporte TI»</span><span class="mono">canal no verificado</span></div><div class="chat-b" id="chatB"></div><div class="chat-o" id="chatO"><span style="color:var(--muted);font-size:13px">Pulsa «Iniciar conversación» para comenzar.</span></div></div>
+ <div class="controls"><button class="btn btn-green" id="chatGo"><i data-lucide="play"></i>Iniciar conversación</button><button class="btn btn-red" id="chatRst"><i data-lucide="rotate-ccw"></i>Reiniciar</button></div></section>`;
+ bindXc(box);
+ let step=0,score=0,started=false;
+ const B=()=>$('#chatB'),O=()=>$('#chatO');
+ const add=(cls,who,html)=>{const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=(who?'<small>'+who+'</small>':'')+html;B().appendChild(d);B().scrollTop=1e6;};
+ function ask(){
+  if(step>=CHAT.length){end();return;}
+  add('atk','👤 Carlos (Soporte TI)',CHAT[step].a);
+  O().innerHTML='';
+  shuffle(CHAT[step].o).forEach(op=>{const b=document.createElement('button');b.className='opt';b.textContent=op.t;b.onclick=()=>choose(op);O().appendChild(b);});
+ }
+ function choose(op){
+  $$('.opt',O()).forEach(b=>b.disabled=true);
+  add('me','Tú',op.t);
+  add('sys '+(op.ok?'ok':'ko'),'',(op.ok?'✔ <b>Respuesta segura.</b> ':'✖ <b>Respuesta insegura.</b> ')+op.fb);
+  if(op.ok){score++;award('chat'+(step+1));}
+  step++;
+  Sim.after(1500,ask);
+ }
+ function end(){
+  O().innerHTML='';
+  add('sys '+(score===3?'ok':'ko'),'',`<b>Resultado: ${score}/3 respuestas seguras.</b> Reglas de oro: (1) desconfía de la urgencia, (2) verifica por un canal independiente, (3) nunca compartas credenciales ni des acceso remoto, (4) reporta.`);
+ }
+ $('#chatGo').onclick=()=>{if(started)return;started=true;B().innerHTML='';step=0;score=0;O().innerHTML='';Sim.after(400,ask);};
+ $('#chatRst').onclick=()=>{Sim.clear();started=false;step=0;score=0;B().innerHTML='';O().innerHTML='<span style="color:var(--muted);font-size:13px">Pulsa «Iniciar conversación» para comenzar.</span>';};
+}
+
+/* ===== MÓDULO 2: DoS, DDoS y Botnets ===== */
+const TP={atk:{x:55,y:190},cnc:{x:170,y:60},srv:{x:610,y:190},usr:{x:55,y:340}};
+const FWX=458;
+function dosSVG(){
+ const bots=[0,1,2,3,4,5].map(i=>({x:305,y:30+i*62}));
+ let s=`<svg class="net" id="dsvg" viewBox="0 -34 680 450" preserveAspectRatio="xMidYMid meet">`;
+ s+=`<line class="link" x1="${TP.atk.x}" y1="${TP.atk.y}" x2="${TP.cnc.x}" y2="${TP.cnc.y}"/>`;
+ bots.forEach(b=>{s+=`<line class="link" x1="${TP.cnc.x}" y1="${TP.cnc.y}" x2="${b.x}" y2="${b.y}" opacity=".45"/><line class="link" x1="${b.x}" y1="${b.y}" x2="${TP.srv.x}" y2="${TP.srv.y}" opacity=".22"/>`;});
+ s+=`<line class="link" x1="${TP.atk.x}" y1="${TP.atk.y}" x2="${TP.srv.x}" y2="${TP.srv.y}" opacity=".3"/><line class="link" x1="${TP.usr.x}" y1="${TP.usr.y}" x2="${TP.srv.x}" y2="${TP.srv.y}" opacity=".5"/>`;
+ s+=`<rect id="fwR" x="${FWX}" y="-10" width="16" height="400" rx="3" fill="#3a1520" stroke="#ff3b5c"/><text class="fw-lbl" id="fwL" x="${FWX+8}" y="404">FIREWALL · filtro OFF</text><text class="blockx" id="fwX" x="${FWX+8}" y="200">✖</text>`;
+ s+=nodeSVG('nAtk',TP.atk.x,TP.atk.y,'💀','Atacante','1 sola fuente','atk')+nodeSVG('nCnc',TP.cnc.x,TP.cnc.y,'🛰️','Servidor C&amp;C','','atk');
+ bots.forEach((b,i)=>{s+=miniNode('nB'+i,b.x,b.y,'💻','Bot '+(i+1));});
+ s+=nodeSVG('nSrv',TP.srv.x,TP.srv.y,'🌐','Servidor web','200 OK','')+nodeSVG('nUsr',TP.usr.x,TP.usr.y,'🙂','Usuario legítimo','','ok');
+ return s+'</svg>';
+}
+function rDos(box){
+ box.innerHTML=`<div class="cards">
+ ${card('c1','01','zap','DoS · Denegación de Servicio',`<p>Ataque desde <b>una sola fuente</b> que busca dejar un servicio inaccesible. Dos formas típicas: <b>tráfico abrumador</b> (más solicitudes de las que el servidor soporta) y <b>paquetes maliciosos formateados</b> (malformados, que hacen fallar la aplicación o el SO; p. ej. <i>ping of death</i>).</p><div class="analogy"><i data-lucide="lightbulb"></i><span><b>Analogía:</b> una persona llamando sin parar a una pizzería para que nadie más pueda pedir.</span></div>`)}
+ ${card('c2','02','network','DDoS · DoS Distribuido',`<p>Lo mismo, pero desde <b>múltiples fuentes coordinadas</b> (cientos o miles de equipos). Es más potente y <b>más difícil de bloquear</b>: no hay una sola IP que filtrar.</p><div class="analogy"><i data-lucide="lightbulb"></i><span><b>Analogía:</b> mil personas llamando a la pizzería al mismo tiempo.</span></div>`)}
+ ${card('c3','03','bot','Botnet',`<ul><li>Red de equipos infectados llamados <b>zombis (bots)</b>.</li><li>Un servidor de <b>Comando y Control (C&amp;C)</b> les envía las órdenes.</li><li>Se forman con malware (troyanos, gusanos) en PCs, routers y dispositivos <b>IoT</b> mal protegidos.</li><li>Los dueños de los equipos <b>no lo notan</b>.</li></ul>`)}
+ ${card('c4','04','shield-check','Defensa: filtro de tráfico de botnets',`<ul><li>Filtros en el firewall como <b>Cisco SIO</b> (Security Intelligence Operations) comparan el tráfico con una <b>base de datos dinámica de IPs y dominios de botnets/C&amp;C</b> y lo bloquean.</li><li>Limitación de tasa (<i>rate limiting</i>) y servicios anti-DDoS/CDN.</li><li>Parches y antimalware para <b>no convertirte en zombi</b>.</li></ul>`)}
+ </div>
+ <div class="table-wrap" style="margin-top:14px"><table class="cmp"><thead><tr><th>Característica</th><th>DoS</th><th>DDoS</th></tr></thead><tbody><tr><td>Fuentes</td><td>Una</td><td>Muchas, coordinadas</td></tr><tr><td>Herramienta típica</td><td>Script / paquetes malformados</td><td>Botnet controlada por C&amp;C</td></tr><tr><td>¿Bloquear una IP basta?</td><td class="n">Sí, suele bastar</td><td class="y">No</td></tr><tr><td>Objetivo</td><td colspan="2">Afectar la <b>disponibilidad</b> (la «A» de la tríada CIA)</td></tr></tbody></table></div>
+ ${exam('DoS/DDoS atacan la <b>disponibilidad</b>. <b>DDoS = múltiples fuentes</b>. Botnet = <b>zombis + servidor C&amp;C</b>. Defensa en firewall: <b>filtro de tráfico de botnets (Cisco SIO)</b>.')}
+ ${labShell('Simulación: ataque a un servidor web','Lanza un DoS y luego un DDoS con botnet. Observa cómo sube la carga del servidor y cómo tu usuario legítimo pierde el servicio. Después activa el filtro del firewall (+10 pts).',screenWrap('dscr','VM-LAB-02 :: topología de red — entorno aislado',`<div class="wm-hud"><span class="hud">Carga del servidor <span class="bw"><div id="dLoad"></div></span></span><span class="hud">Servicio: <b class="g" id="dSvc">✔ Disponible</b></span><span class="hud">Paquetes bloqueados: <b id="dBlk">0</b></span></div>${dosSVG()}`),'<button class="btn btn-red" id="bDos"><i data-lucide="zap"></i>Ataque DoS</button><button class="btn btn-red" id="bDdos"><i data-lucide="network"></i>Ataque DDoS con Botnet</button><label class="sw"><input type="checkbox" id="bFilt"> 🛡 Filtro de Botnet Firewall (Cisco SIO)</label><button class="btn" id="bStop"><i data-lucide="rotate-ccw"></i>Detener / Reiniciar</button>',true)}`;
+ log('Red lista. Usuario legítimo conectado al servidor web (200 OK).','ok');
+ const svg=$('#dsvg',box);
+ let load=0,peak=0,mode=null,blocked=0,filt=false,svc='ok',lastOk=true;
+ const bots=[0,1,2,3,4,5].map(i=>({x:305,y:30+i*62}));
+ function send(a,b,color,mal,inc){
+  const stop=(mal&&filt&&a.x<FWX)?Math.min(1,(FWX+8-a.x)/(b.x-a.x)):1;
+  animatePacket(svg,t=>({x:a.x+(b.x-a.x)*t*stop,y:a.y+(b.y-a.y)*t*stop}),650*stop+80,color,()=>{
+   if(stop<1){blocked++;$('#dBlk').textContent=blocked;const X=$('#fwX');X.setAttribute('y',a.y+(b.y-a.y)*stop+8);X.classList.remove('show');void X.getBBox();X.classList.add('show');}
+   else if(mal)load=Math.min(130,load+inc);
+  });
+ }
+ function hud(){
+  const bar=$('#dLoad');bar.style.width=Math.min(100,load)+'%';bar.style.background=load<50?'#00ff88':load<80?'#ffb020':'#ff3b5c';
+  const el=$('#dSvc');el.className=svc==='ok'?'g':'';el.style.color=svc==='ok'?'':svc==='slow'?'#ffb020':'#ff3b5c';
+  el.textContent=svc==='ok'?'✔ Disponible':svc==='slow'?'⚠ Degradado':'✖ CAÍDO';
+  const n=$('#nSrv');n.classList.toggle('down',svc==='down');$('.sub',n).textContent=svc==='down'?'SIN RESPUESTA':svc==='slow'?'lento':'200 OK';
+ }
+ Sim.every(200,()=>{
+  load=Math.max(0,load-2.5);if(load>peak)peak=load;
+  const ns=(svc==='down'&&load>=60)?'down':load>=100?'down':load>=60?'slow':'ok';
+  if(ns!==svc){svc=ns;if(ns==='down')log('🔥 El servidor colapsó: deniega el servicio a todos.','bad');else if(ns==='slow')log('⚠ El servidor responde con lentitud (saturación).','warn');else log('✔ El servidor se recuperó.','ok');}
+  hud();
+  if(mode&&filt&&peak>=60&&load<20)award('filt');
+ });
+ Sim.every(1800,()=>{
+  send(TP.usr,TP.srv,'#00d4ff',false,0);
+  Sim.after(750,()=>{const ok=load<75;if(ok!==lastOk){lastOk=ok;log(ok?'Usuario legítimo: ✔ 200 OK (servicio restablecido).':'Usuario legítimo: ✖ tiempo de espera agotado. ¡Denegación de servicio!',ok?'ok':'bad');}});
+ });
+ function applyFilt(){
+  $('#fwR').setAttribute('fill',filt?'#06231a':'#3a1520');$('#fwR').setAttribute('stroke',filt?'#00ff88':'#ff3b5c');
+  const L=$('#fwL');L.textContent=filt?'FIREWALL · filtro ON':'FIREWALL · filtro OFF';L.style.fill=filt?'#00ff88':'';
+ }
+ $('#bFilt').onchange=e=>{filt=e.target.checked;applyFilt();
+  log(filt?'🛡 Filtro activado: se bloquea el tráfico de IPs y dominios de botnets conocidos (base de datos Cisco SIO).':'Filtro desactivado.',filt?'ok':'warn');};
+ function lock(){$('#bDos').disabled=true;$('#bDdos').disabled=true;setStatus(true,'● ATAQUE EN CURSO');}
+ $('#bDos').onclick=()=>{if(mode)return;mode='dos';lock();award('dos');
+  log('Atacante (203.0.113.66) lanza un DoS: flujo masivo de paquetes malformados desde UNA sola fuente.','bad');
+  Sim.every(150,()=>send(TP.atk,TP.srv,'#ff3b5c',true,4));
+  Sim.after(1500,()=>log('Al venir de una sola IP, el filtro puede bloquearla fácilmente. Activa el filtro y observa.','info'));};
+ $('#bDdos').onclick=()=>{if(mode)return;mode='ddos';lock();award('ddos');
+  log('El atacante envía la orden al servidor C&C…','bad');
+  send(TP.atk,TP.cnc,'#ffb020',false,0);
+  Sim.after(800,()=>{log('El C&C reenvía la orden a toda la botnet (6 zombis).','bad');bots.forEach((b,i)=>{send(TP.cnc,b,'#ffb020',false,0);$('#nB'+i).classList.add('bot');});});
+  Sim.after(1800,()=>{log('Los zombis atacan al servidor a la vez, desde 6 IPs distintas (DDoS).','bad');
+   bots.forEach((b,i)=>Sim.after(i*43,()=>Sim.every(260,()=>send(b,TP.srv,'#ff3b5c',true,3))));});
+  Sim.after(3200,()=>log('No hay una sola IP que bloquear. Activa el filtro de botnets del firewall.','info'));};
+ $('#bStop').onclick=()=>{Sim.clear();rDos(box);icons();};
+}
+
+/* ===== MÓDULO 3: MitM y MitMo ===== */
+const MP={usr:{x:90,y:250},hak:{x:350,y:70},bnk:{x:610,y:250}};
+function mitmSVG(){
+ return `<svg class="net" id="msvg" viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet">
+ <line class="link" id="lUB" x1="${MP.usr.x}" y1="${MP.usr.y}" x2="${MP.bnk.x}" y2="${MP.bnk.y}"/>
+ <line class="link" id="lUH" x1="${MP.usr.x}" y1="${MP.usr.y}" x2="${MP.hak.x}" y2="${MP.hak.y}" opacity=".35"/>
+ <line class="link" id="lHB" x1="${MP.hak.x}" y1="${MP.hak.y}" x2="${MP.bnk.x}" y2="${MP.bnk.y}" opacity=".35"/>
+ <text class="svgnote" x="350" y="275">Conexión normal usuario ⇄ banco</text>
+ ${nodeSVG('mU',MP.usr.x,MP.usr.y,'📱','Tú (navegador / móvil)','conectado','ok')}
+ ${nodeSVG('mH',MP.hak.x,MP.hak.y,'💀','Atacante','en espera','atk')}
+ ${nodeSVG('mB',MP.bnk.x,MP.bnk.y,'🏦','Banco','banco-ejemplo.example','')}
+ </svg>`;
+}
+function rMitm(box){
+ box.innerHTML=`<div class="cards">
+ ${card('c1','01','arrow-left-right','MitM · Man-in-the-Middle',`<p>El atacante se coloca <b>entre dos partes</b> que creen comunicarse directamente (tu navegador y el servidor del banco). Puede <b>espiar y modificar</b> los mensajes sin que ninguna parte lo note.</p><ul style="margin-top:8px"><li>Cómo: <b>Wi-Fi falso</b> (evil twin), ARP/DNS spoofing, redes abiertas.</li><li>Objetivo típico: <b>robo financiero</b> y de credenciales.</li></ul><div class="analogy"><i data-lucide="lightbulb"></i><span><b>Analogía:</b> un cartero corrupto que abre tus cartas, las lee, las cambia y las vuelve a cerrar.</span></div>`)}
+ ${card('c2','02','smartphone','MitMo · Man-in-the-Mobile',`<p>Variante en la que el atacante infecta el <b>teléfono</b> con malware. Ejemplo clásico: <b>ZeuS</b> (versión móvil) <b>intercepta los SMS</b> con el código de doble factor (2FA) que envía el banco y los reenvía al atacante, anulando el segundo factor.</p><div class="analogy"><i data-lucide="lightbulb"></i><span><b>Analogía:</b> alguien dentro de tu casa que intercepta la llamada del banco antes de que contestes.</span></div>`)}
+ ${card('c3','03','shield-check','Prevención de MitM',`<ul><li><b>HTTPS/TLS</b> y revisar el candado y el certificado.</li><li><b>VPN</b> en redes públicas; evitar Wi-Fi abiertos.</li><li>Verificar el nombre exacto de la red Wi-Fi.</li><li>HSTS y cifrado extremo a extremo.</li></ul>`)}
+ ${card('c4','04','shield-check','Prevención de MitMo',`<ul><li>Instalar apps <b>solo de tiendas oficiales</b>; revisar permisos (SMS).</li><li>2FA con <b>app autenticadora o llave de seguridad</b> en lugar de SMS.</li><li>Antimalware móvil y sistema actualizado.</li><li>Proteger también la PC (ZeuS roba credenciales ahí).</li></ul>`)}
+ </div>
+ <div class="table-wrap" style="margin-top:14px"><table class="cmp"><thead><tr><th></th><th>MitM</th><th>MitMo</th></tr></thead><tbody><tr><td>Dónde actúa</td><td>En la <b>red</b> entre cliente y servidor</td><td>En el <b>dispositivo móvil</b></td></tr><tr><td>Técnica</td><td>Wi-Fi falso, ARP/DNS spoofing</td><td>Malware móvil (p. ej. ZeuS) que lee SMS</td></tr><tr><td>Qué roba</td><td>Credenciales, datos de sesión</td><td>Códigos <b>2FA por SMS</b></td></tr><tr><td>Defensa clave</td><td class="n">HTTPS + VPN</td><td class="n">Autenticador/token + apps oficiales</td></tr></tbody></table></div>
+ ${exam('<b>ZeuS</b> + SMS de doble factor → <b>MitMo</b>. Interceptar la comunicación en la red → <b>MitM</b>. El SMS es el eslabón débil del 2FA; la alternativa es una <b>app autenticadora</b>.')}
+ ${labShell('Simulación: interceptación en tiempo real','Elige un escenario. Activa la casilla de defensa para ver cómo cambia el resultado (cifrado/VPN en MitM; app autenticadora en MitMo).',screenWrap('mscr','VM-LAB-03 :: flujo de paquetes — entorno aislado',mitmSVG()),'<button class="btn btn-red" id="bM1"><i data-lucide="wifi"></i>Simular MitM (Wi-Fi falso)</button><button class="btn btn-red" id="bM2"><i data-lucide="smartphone"></i>Simular MitMo (ZeuS + SMS)</button><label class="sw"><input type="checkbox" id="bDef"> 🛡 Activar defensa</label><button class="btn" id="bMR"><i data-lucide="rotate-ccw"></i>Reiniciar</button>',false)}
+ <div class="two"><div class="panel"><h6>👤 LO QUE VE EL USUARIO</h6><div id="pU"><div>Esperando…</div></div></div><div class="panel bad"><h6>💀 CONSOLA DEL ATACANTE</h6><div id="pH"><div>Esperando…</div></div></div></div>`;
+ const svg=$('#msvg',box);let running=false;
+ const U=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('#pU').appendChild(d);};
+ const H=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('#pH').appendChild(d);};
+ const pkt=(a,b,color,dur,done)=>animatePacket(svg,lineAt(a,b),dur||900,color,done);
+ const lineAt=(a,b)=>t=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+ function start(){if(running)return false;running=true;$('#pU').innerHTML='';$('#pH').innerHTML='';$('#bM1').disabled=true;$('#bM2').disabled=true;setStatus(true,'● INTERCEPCIÓN EN CURSO');return true;}
+ $('#bM1').onclick=()=>{if(!start())return;const def=$('#bDef').checked;
+  $('#lUB').classList.add('dead');$('#lUH').setAttribute('opacity','1');$('#lHB').setAttribute('opacity','1');$('#lUH').classList.add('hot');$('#lHB').classList.add('hot');
+  $('#mH').classList.add('pwn');$('#mH .sub').textContent='punto de acceso falso';$('#mU .sub').textContent='Cafe_Free_WiFi';
+  U('Te conectas a la red «Cafe_Free_WiFi» (gratis).');H('Evil twin activo: la red «Cafe_Free_WiFi» es del atacante.','r');
+  Sim.after(1300,()=>{U(def?'Abres https://banco-ejemplo.example con VPN activa e inicias sesión…':'Abres http://banco-ejemplo.example e inicias sesión…');pkt(MP.usr,MP.hak,'#00d4ff',900,()=>{
+   if(def){H('Tráfico recibido: 17 03 03 00 5a 9f 3a 11 c0 7b e2… (cifrado, ilegible)','a');}
+   else{H('CAPTURA → usuario=maria.lopez','r');H('CAPTURA → clave=Secreta2026 (texto plano)','r');}
+   pkt(MP.hak,MP.bnk,'#ffb020',900);});});
+  Sim.after(3600,()=>{pkt(MP.bnk,MP.hak,'#00d4ff',900,()=>{
+   if(def){H('No puede leer ni modificar nada. Ataque fallido ✔','g');pkt(MP.hak,MP.usr,'#00d4ff',900,()=>U('Sesión iniciada. Tu información viajó cifrada. ✔','g'));}
+   else{H('MODIFICA → cuenta destino de la transferencia: 0000-ATACANTE','r');pkt(MP.hak,MP.usr,'#ffb020',900,()=>U('«Transferencia enviada» ✔ (no notas nada raro)','a'));}});});
+  Sim.after(6000,()=>{if(def){U('Con HTTPS/TLS + VPN, el atacante solo ve datos cifrados.','g');}else{U('En realidad tu dinero fue a la cuenta del atacante.','r');}
+   H('Defensa: HTTPS/TLS, VPN, evitar Wi-Fi abiertos, verificar el certificado.','g');award('mitm');setStatus(false,def?'● ATAQUE NEUTRALIZADO':'● COMPROMETIDO');});
+ };
+ $('#bM2').onclick=()=>{if(!start())return;const def=$('#bDef').checked;
+  $('#mU').classList.add('pwn');$('#mU .sub').textContent=def?'autenticador':'ZeuS instalado';$('#lUH').setAttribute('opacity','1');$('#lHB').setAttribute('opacity','1');
+  U('Instalaste «Actualización de Seguridad» en tu móvil (en realidad ZeuS-in-the-Mobile).');H('Tu PC, infectada con ZeuS, ya me dio tu usuario y clave del banco.','r');
+  Sim.after(1400,()=>{H('Inicio sesión en el banco con tus credenciales robadas…','r');pkt(MP.hak,MP.bnk,'#ff3b5c',900);});
+  Sim.after(2800,()=>{
+   if(def){U('Tu app autenticadora genera un código local que SOLO ves tú.','g');H('El banco exige el código TOTP del dispositivo. No viaja por SMS: no tengo nada que interceptar.','a');}
+   else{U('Banco: «Te enviamos un código por SMS»…');pkt(MP.bnk,MP.usr,'#ffb020',1000);}});
+  Sim.after(4000,()=>{
+   if(def){H('Intento de inicio de sesión RECHAZADO ✔','g');U('Recibes una alerta de inicio de sesión sospechoso. ✔','g');}
+   else{U('📱 Sin mensajes nuevos… (el malware ocultó el SMS)','a');H('ZeuS interceptó el SMS: Código 2FA = 482913','r');pkt(MP.usr,MP.hak,'#ff3b5c',900);}});
+  Sim.after(5300,()=>{if(def)return;H('Envío el código 482913 al banco…','r');pkt(MP.hak,MP.bnk,'#ff3b5c',900);});
+  Sim.after(6500,()=>{if(def){H('Defensa: 2FA con app autenticadora/llave, apps oficiales, antimalware móvil.','g');setStatus(false,'● ATAQUE NEUTRALIZADO');}
+   else{H('Transferencia de $4,800 APROBADA ✔ (2FA vencido)','r');U('Tu saldo cayó de $5,230 a $430. Lo notarás más tarde.','r');setStatus(false,'● COMPROMETIDO');}
+   award('mitmo');});
+ };
+ $('#bMR').onclick=()=>{Sim.clear();rMitm(box);icons();};
+}
+
+/* ===== MÓDULO 4: Envenenamiento SEO ===== */
+const SERP=[
+ {u:'descarga-apollo-gratis.xyz › antivirus-full',t:'@Apollo Antivirus GRATIS 2026 — Descarga OFICIAL ✔ 100% seguro',d:'Descargar @Apollo gratis. @Apollo antivirus crack full @Apollo oficial descargar @Apollo gratis sin virus…',k:'bad',
+  why:'<b>Envenenado.</b> Dominio .xyz sin relación con la marca, <b>relleno de palabras clave</b> («@Apollo» repetido), promesas de «gratis/crack» y un «oficial» exagerado. Subió al #1 por manipular el algoritmo, no por ser fiable.'},
+ {u:'www.apollo-corp.example › productos',t:'@Apollo | Ciberseguridad para empresas',d:'Soluciones de seguridad, documentación y portal de clientes de @Apollo. Soporte oficial.',k:'good',
+  why:'<b>Legítimo.</b> Dominio de la empresa, URL limpia, descripción coherente y sin promesas llamativas. Aunque no esté #1, es el oficial.'},
+ {u:'tecnoblog-noticias.example › apollo-lanza-vpn',t:'Noticias: @Apollo anuncia su nueva VPN corporativa',d:'La empresa @Apollo presentó esta semana una actualización de su producto de acceso remoto…',k:'mid',
+  why:'<b>Artículo de prensa.</b> No es malicioso, pero no es el sitio oficial. Para descargar software ve siempre al dominio del fabricante.'},
+ {u:'apoIlo-soporte.example › descargas',t:'@Apollo Soporte Técnico 24/7 — Actualizar ahora',d:'Su equipo necesita una actualización urgente de @Apollo. Haga clic para descargar el parche…',k:'bad',
+  why:'<b>Envenenado (typosquatting).</b> El dominio usa una «I» mayúscula en lugar de la «l» (apoIlo vs apollo) y mete <b>urgencia</b> para que descargues algo.'}
+];
+function rSeo(box){
+ box.innerHTML=`<div class="cards">
+ ${card('c1','01','search','¿Qué es el envenenamiento SEO?',`<p>Los atacantes <b>manipulan los algoritmos de los buscadores</b> (SEO) para que sus páginas maliciosas aparezcan <b>arriba de las legítimas</b> en búsquedas populares. El usuario confía en el orden del buscador, hace clic y termina descargando malware o entregando datos.</p><div class="analogy"><i data-lucide="lightbulb"></i><span><b>Analogía:</b> alguien cambia los carteles del aeropuerto para que sigas la flecha hacia su taxi pirata.</span></div>`)}
+ ${card('c2','02','route','Técnicas habituales',`<ul><li><b>Keyword stuffing</b>: repetir palabras clave del momento.</li><li>Granjas de enlaces y <b>sitios legítimos comprometidos</b>.</li><li><b>Typosquatting</b>: dominios casi idénticos (apoIlo vs apollo).</li><li>Anuncios maliciosos (<i>malvertising</i>).</li></ul>`)}
+ ${card('c3','03','activity','Señales de alerta',`<ul><li>Dominio raro o distinto del oficial.</li><li>Promesas de «gratis», «crack», «oficial 100%».</li><li>Urgencia o alertas de «su PC está infectada».</li><li>Redirecciones inesperadas.</li></ul>`)}
+ ${card('c4','04','shield-check','Prevención',`<ul><li>Ir al <b>sitio oficial</b> (marcadores o escribiendo el dominio).</li><li>Descargar solo de <b>fuentes oficiales</b> y verificar hashes/firmas.</li><li><b>Filtrado web/DNS</b> y extensiones de reputación.</li><li>Capacitación: el #1 del buscador <b>no</b> garantiza legitimidad.</li></ul>`)}
+ </div>
+ ${exam('Envenenamiento SEO = <b>posicionar páginas maliciosas</b> manipulando el buscador. Defensa principal: <b>no confiar ciegamente en los primeros resultados</b> y usar el sitio oficial.')}
+ ${labShell('Simulación: busca «@Apollo»','Estás en @Apollo y necesitas su VPN. Haz clic en el resultado que abrirías (+15 pts si aciertas a la primera). Lee las URL con cuidado.',screenWrap('sscr','VM-LAB-04 :: buscador simulado — entorno aislado','<div class="serp" id="serp"></div>'),'<button class="btn btn-red" id="bSR"><i data-lucide="rotate-ccw"></i>Reiniciar búsqueda</button>',true)}`;
+ let tries=0,awarded=false;
+ function draw(){
+  tries=0;awarded=false;
+  $('#serp').innerHTML=`<div class="sbar">🔎 <b>@Apollo</b></div><div class="sinfo">Aproximadamente 4.810.000 resultados (0,31 s) · Ordenados por «relevancia»</div>${SERP.map((r,i)=>`<div class="res" data-i="${i}"><div class="u">${r.u}</div><div class="t">${r.t}</div><div class="d">${r.d}</div><div class="why">${r.why}</div></div>`).join('')}`;
+  $$('.res',$('#serp')).forEach(el=>el.onclick=()=>choose(+el.dataset.i));
+  log('Resultados cargados. Tu turno: ¿cuál abrirías?','info');
+ }
+ function choose(i){
+  const r=SERP[i];tries++;
+  $$('.res',$('#serp')).forEach((el,j)=>{el.classList.add('show');el.classList.add(SERP[j].k);});
+  if(r.k==='good'){log('✔ Abriste el sitio oficial.','ok');if(!awarded){awarded=true;if(tries===1)award('seo');else{award('seo');}}log(tries===1?'¡Acertaste a la primera!':'Lo identificaste, aunque tras un intento fallido. Revisa por qué los otros eran sospechosos.','ok');}
+  else if(r.k==='mid'){log('Abriste un artículo de prensa: no es dañino, pero no es el sitio oficial.','warn');}
+  else{log('☠ Abriste un resultado envenenado: te redirige a una falsa alerta de antivirus.','bad');fake();}
+ }
+ function fake(){
+  const o=document.createElement('div');o.className='scare';o.style.zIndex=30;
+  o.innerHTML=`<div class="sc-top">REDIRECCIÓN MALICIOSA (SIMULADA)</div><div class="sc-siren">🚨</div><h3 class="sc-blink">¡SU PC ESTÁ INFECTADA!</h3><p>Descargue <b>@Apollo CleanerPro.exe</b> ahora para eliminar 37 amenazas.</p><button class="sc-cta" id="fkBtn">DESCARGAR AHORA</button><button class="sc-esc" id="fkBack">← Volver a los resultados</button>`;
+  $('#serp').appendChild(o);
+  $('#fkBtn',o).onclick=()=>log('En la vida real aquí se descargaría malware. Lección: nunca instales nada de un resultado dudoso.','bad');
+  $('#fkBack',o).onclick=()=>o.remove();
+ }
+ $('#bSR').onclick=()=>{$('#term').innerHTML='';draw();};
+ draw();
+}
+
+/* ===== MÓDULO 5: Contraseñas ===== */
+const GPS=1e10;
+function spaceOf(p){let n=0;if(/[a-z]/.test(p))n+=26;if(/[A-Z]/.test(p))n+=26;if(/[0-9]/.test(p))n+=10;if(/[^A-Za-z0-9ñÑáéíóúÁÉÍÓÚ]/.test(p))n+=33;if(/[ñÑáéíóúÁÉÍÓÚ]/.test(p))n+=6;return Math.pow(n,p.length);}
+function human(s){
+ if(s<1)return 'menos de 1 segundo';
+ const y=s/31557600;
+ if(y>=1e6)return (y/1e6).toFixed(1)+' millones de años';
+ if(y>=1000)return Math.round(y).toLocaleString('es')+' años';
+ if(y>=1)return y.toFixed(1)+' años';
+ if(s>=86400)return (s/86400).toFixed(1)+' días';
+ if(s>=3600)return (s/3600).toFixed(1)+' horas';
+ if(s>=60)return (s/60).toFixed(1)+' minutos';
+ return s.toFixed(1)+' segundos';
+}
+const PWS=['Contraseña','3trawberry','K4km9n2R','H$1gh#7iD@3'];
+function rPass(box){
+ box.innerHTML=`<div class="cards">
+ ${card('c1','01','users','Pulverización de contraseñas (Password Spraying)',`<p>Prueba <b>una o pocas contraseñas muy comunes contra MUCHAS cuentas</b>. Como hace un solo intento por usuario, <b>evita el bloqueo de cuenta</b>.</p><div class="codebox"><span class="m">contraseña probada:</span> <span class="a">Verano2026!</span>\nana.lopez     ✖\nluis.perez    ✖\nmarta.ruiz    <span class="r">✔ ACCESO</span>\ncarlos.diaz   ✖</div><ul style="margin-top:8px"><li><b>Defensa:</b> MFA, bloquear contraseñas comunes, detectar intentos distribuidos por IP.</li></ul>`)}
+ ${card('c1','02','book-open','Ataque de diccionario',`<p>Prueba <b>palabras de una lista</b> (contraseñas filtradas, términos comunes) y variaciones típicas (a→4, e→3, añadir «123»).</p><div class="codebox"><span class="m">lista:</span> 123456 · password · qwerty · contraseña · admin2026\n<span class="m">reglas:</span> a→4  e→3  s→$  +«1»\np4ssw0rd1  <span class="r">✔ encontrada en 0,3 s</span></div><ul style="margin-top:8px"><li><b>Defensa:</b> evitar palabras reales y sustituciones obvias; usar <b>frases largas</b>.</li></ul>`)}
+ ${card('c3','03','cpu','Fuerza bruta',`<p>Prueba <b>todas las combinaciones posibles</b> hasta acertar. Garantiza el éxito, pero el tiempo crece muy rápido con la <b>longitud</b> y la variedad de caracteres.</p><div class="codebox">aaaaaaaa\naaaaaaab\naaaaaaac\n<span class="m">… todas las combinaciones …</span>\nK4km9n2R  <span class="r">✔ (tras horas)</span></div><ul style="margin-top:8px"><li><b>Defensa:</b> contraseñas largas, bloqueo/limitación de intentos, hashes lentos (bcrypt/Argon2).</li></ul>`)}
+ ${card('c2','04','table','Tablas Arco Iris (Rainbow Tables)',`<p>Tablas <b>precalculadas</b> de hash → texto. En vez de calcular, el atacante <b>busca el hash</b> robado en la tabla.</p><div class="codebox"><span class="c">5f4dcc3b5aa765d61d8327deb882cf99</span> → <span class="r">password</span>  <span class="m">(búsqueda instantánea)</span>\n<span class="m">con SAL única:</span> hash(password+x9Qz) → <span class="a">no está en la tabla ✖</span></div><ul style="margin-top:8px"><li><b>Defensa:</b> <b>salting</b> (sal aleatoria por usuario) y algoritmos de hash lentos.</li></ul>`)}
+ ${card('c3','05','radio','Interceptación de tráfico (sniffing)',`<p>Capturar la red (p. ej. con un sniffer) para leer <b>credenciales que viajan sin cifrar</b> (HTTP, Telnet, FTP).</p><div class="codebox">POST /login HTTP/1.1\nuser=ana&amp;pass=<span class="r">Secreta1</span>   <span class="m">← visible en texto claro</span>\n<span class="m">con HTTPS:</span> <span class="c">17 03 03 00 5a 9f 3a 11…</span> (ilegible)</div><ul style="margin-top:8px"><li><b>Defensa:</b> <b>cifrado</b> (HTTPS, SSH, VPN) y no usar protocolos en texto claro.</li></ul>`).replace('class="card c3"','class="card c3" style="grid-column:1/-1"')}
+ </div>
+ ${exam('<b>Spraying</b> = 1 contraseña × muchos usuarios. <b>Diccionario</b> = lista de palabras. <b>Fuerza bruta</b> = todas las combinaciones. <b>Rainbow</b> = hashes precalculados → se frena con <b>salting</b>. <b>Interceptación</b> = se frena con <b>cifrado</b>. Regla de oro: la <b>longitud</b> pesa más que la «complejidad».')}
+ ${labShell('Laboratorio 1: ordena por tiempo de craqueo','Haz clic en las contraseñas <b>de la que se descifra MÁS RÁPIDO (1) a la que tarda MÁS (4)</b> por fuerza bruta. Vuelve a hacer clic en una para quitarla. (+20 pts)',`<div class="pws" id="pws"></div><div id="sortFb"></div>`,'<button class="btn btn-green" id="sortOk" disabled><i data-lucide="check"></i>Validar orden</button><button class="btn btn-red" id="sortRst"><i data-lucide="rotate-ccw"></i>Reiniciar</button>',false)}
+ ${labShell('Laboratorio 2: la cafetería','Estás en una cafetería con tu laptop de trabajo conectada al <b>Wi-Fi privado</b> de la empresa. Un colega se sienta contigo y te dice: «¿Me pasas la clave del Wi-Fi para conectar mi móvil? Es XGFF76dB, ¿verdad?» (+15 pts)',`<div class="chat" style="height:auto"><div class="chat-b" style="max-height:130px"><div class="msg atk"><small>👤 Colega</small>«Oye, ¿me das la clave del Wi-Fi privado? Es <span class="mono">XGFF76dB</span>, ¿verdad? Es para mi móvil personal.»</div></div><div class="chat-o" id="cafeO"></div></div><div id="cafeFb"></div>`,'<button class="btn btn-red" id="cafeRst"><i data-lucide="rotate-ccw"></i>Reiniciar</button>',false)}`;
+ /* sort game */
+ let ranks=[];
+ function sortDraw(){ranks=[];$('#sortFb').innerHTML='';$('#sortOk').disabled=true;
+  $('#pws').innerHTML=shuffle(PWS).map(p=>`<button class="pw" data-p="${p}"><span class="rk">·</span><span>${p}</span><span class="tm"></span></button>`).join('');
+  $$('.pw',box).forEach(b=>b.onclick=()=>{if($('#sortOk').dataset.done)return;const p=b.dataset.p,i=ranks.indexOf(p);if(i>=0)ranks.splice(i,1);else ranks.push(p);upd();});}
+ function upd(){$$('.pw',box).forEach(b=>{const i=ranks.indexOf(b.dataset.p);b.classList.toggle('ranked',i>=0);$('.rk',b).textContent=i>=0?i+1:'·';});$('#sortOk').disabled=ranks.length!==4;}
+ $('#sortOk').onclick=()=>{
+  const real=[...PWS].sort((a,b)=>spaceOf(a)-spaceOf(b));let good=0;
+  $$('.pw',box).forEach(b=>{const p=b.dataset.p,ri=real.indexOf(p),mine=ranks.indexOf(p);const t=spaceOf(p)/GPS;const ok=ri===mine;if(ok)good++;
+   b.classList.remove('ranked');b.classList.add(ok?'right':'wrong');$('.rk',b).textContent=ri+1;$('.tm',b).innerHTML=human(t)+'<span class="sp">≈ '+spaceOf(p).toExponential(1).replace('e+','×10^')+' combinaciones</span>';});
+  $('#sortOk').dataset.done=1;$('#sortOk').disabled=true;
+  $('#sortFb').innerHTML=`<div class="fb ${good===4?'ok':'ko'}" style="margin-top:12px"><i data-lucide="${good===4?'circle-check':'circle-x'}"></i><div><b>${good===4?'¡Orden perfecto! (+20 pts)':good+'/4 en su posición correcta.'}</b> Número dentro de cada botón = posición real. Tiempos estimados con <b>10 mil millones de intentos/s</b> (GPU potente contra un hash rápido).<br><br><b>Lección:</b> la <b>longitud</b> pesa más que la variedad. <span class="mono">K4km9n2R</span> parece «fuerte» pero tiene solo 8 caracteres; <span class="mono">Contraseña</span> tiene 10. Y ojo: <span class="mono">Contraseña</span> y <span class="mono">3trawberry</span> caen en <b>segundos</b> con un ataque de diccionario porque son palabras reales con cambios previsibles; la fuerza bruta es solo su <i>techo</i>. La mejor opción es una clave <b>larga y aleatoria</b> como <span class="mono">H$1gh#7iD@3</span> o una frase de varias palabras.</div></div>`;
+  if(good===4)award('sort');icons();};
+ $('#sortRst').onclick=()=>{delete $('#sortOk').dataset.done;sortDraw();};
+ sortDraw();
+ /* cafeteria */
+ const CAFE=[{t:'Dársela: es mi colega y trabajamos juntos.',ok:0,fb:'Compartir la clave de la red privada rompe la política de seguridad. Su móvil personal no está administrado por la empresa y no sabes qué malware tiene. Además, quien esté cerca puede oírla.'},
+  {t:'Explicarle que no puedes compartirla y sugerirle usar sus datos móviles o pedir acceso oficial a TI.',ok:1,fb:'Correcto. Las credenciales <b>no se comparten</b>, aunque se pida con amabilidad. El acceso de dispositivos personales se solicita por el canal oficial (red de invitados / TI).'},
+  {t:'Escribirla en una servilleta y dársela discretamente.',ok:0,fb:'Sigues compartiendo la clave, y encima queda un registro físico en un lugar público (la servilleta puede acabar en la mesa o en la basura). La discreción no cambia la política.'}];
+ function cafeDraw(){$('#cafeFb').innerHTML='';const o=$('#cafeO');o.innerHTML='';
+  shuffle(CAFE).forEach(op=>{const b=document.createElement('button');b.className='opt';b.textContent=op.t;b.onclick=()=>{
+   $$('.opt',o).forEach(x=>x.disabled=true);b.classList.add(op.ok?'right':'wrong');
+   $('#cafeFb').innerHTML=`<div class="fb ${op.ok?'ok':'ko'}" style="margin-top:12px"><i data-lucide="${op.ok?'circle-check':'circle-x'}"></i><div><b>${op.ok?'¡Respuesta correcta! (+15 pts)':'Respuesta insegura.'}</b> ${op.fb}</div></div>`;
+   if(op.ok)award('cafe');icons();};o.appendChild(b);});}
+ $('#cafeRst').onclick=cafeDraw;cafeDraw();
+}
+
+/* ===== MÓDULO 6: APT y desafío final ===== */
+const STAGES=[
+ ['Reconocimiento','Investigan a la víctima durante semanas: empleados en redes sociales, proveedores, tecnologías usadas (OSINT). Todo para diseñar un engaño a medida.'],
+ ['Intrusión inicial','Entran con <b>spear phishing</b> dirigido, un exploit de día cero o un proveedor comprometido. Basta un solo equipo.'],
+ ['Persistencia','Instalan puertas traseras y credenciales alternativas para <b>volver aunque los descubras</b>. Se camuflan como procesos legítimos.'],
+ ['Movimiento lateral','Escalan privilegios y se mueven poco a poco por la red hasta llegar a los sistemas valiosos (controladores de dominio, bases de datos).'],
+ ['Exfiltración','Roban la información en pequeñas cantidades, cifrada y por canales normales (HTTPS) para no levantar alarmas.'],
+ ['Permanencia y borrado','Siguen vigilando durante <b>meses o años</b>, borran logs y ajustan sus herramientas cuando detectan defensas.']];
+const FIN=[
+ {id:'f1',t:'Escenario 1 · La puerta',s:'Llegas a la entrada de @Apollo y pasas tu tarjeta. Un desconocido con cajas te alcanza: «Olvidé mi tarjeta y tengo una reunión urgente con tu gerente. ¿Me sostienes la puerta?».',
+  o:[['Sostener la puerta: parece de confianza y viene con prisa.',0,'Es <b>tailgating/piggybacking</b>: acabas de dar acceso físico a alguien sin credencial.'],
+     ['Indicarle amablemente que debe registrarse en recepción y avisar a seguridad.',2,'Correcto. Mantienes <b>una tarjeta por persona</b> y usas el proceso de visitas, sin ser grosero.'],
+     ['Pedirle un documento y dejarlo pasar si parece válido.',0,'Un documento se puede falsificar, y tú no eres el control de acceso. Hay que derivarlo a recepción/seguridad.'],
+     ['Entrar y dejar que la puerta se cierre, sin decir nada a nadie.',1,'Evitas el acceso, pero no reportas. Lo ideal es además <b>avisar a seguridad</b>.']]},
+ {id:'f2',t:'Escenario 2 · Red interrumpida',s:'Trabajando en @Apollo, el portal interno deja de cargar y aparece «Error: conexión de red interrumpida». TI detecta <b>miles de solicitudes por segundo desde muchas IP distintas</b> hacia el servidor web.',
+  o:[['Reiniciar tu PC varias veces y esperar a que se arregle solo.',0,'Tu PC no es la causa: es un <b>DDoS</b> contra el servidor. Reiniciar no ayuda y retrasa la respuesta.'],
+     ['Notificar de inmediato a TI/seguridad y activar el plan de respuesta (filtrado de botnets, anti-DDoS, contacto con el proveedor).',2,'Correcto. Es un incidente de <b>disponibilidad</b>: se escala, se filtra el tráfico (p. ej. filtro de botnets Cisco SIO) y se documenta.'],
+     ['Desactivar el firewall para que el tráfico «fluya mejor».',0,'Empeora todo: quitas justo el control que puede filtrar el ataque.'],
+     ['Pagar a un contacto anónimo que ofrece «detener el ataque» por criptomonedas.',0,'Es <b>extorsión</b>: no garantiza nada, financia al atacante y puede repetirse.']]},
+ {id:'f3',t:'Escenario 3 · La búsqueda',s:'Buscas «@Apollo» en un buscador para bajar la VPN corporativa. El primer resultado te lleva a una página parpadeante: «¡Su equipo está infectado! Instale AntiVirusPro ahora».',
+  o:[['Instalar AntiVirusPro para limpiar el equipo.',0,'Es <b>scareware</b> llegado por <b>envenenamiento SEO</b>. Instalarlo infectaría el equipo de verdad.'],
+     ['Cerrar la pestaña sin interactuar, ir al sitio oficial de @Apollo (marcador/intranet) y reportar el enlace a TI.',2,'Correcto: no interactúas, usas la fuente oficial y reportas para que bloqueen ese resultado.'],
+     ['Llamar al número de «soporte» que aparece en la alerta.',0,'Ese número te conecta con estafadores. Nunca uses los datos de contacto de una alerta emergente.'],
+     ['Cerrar el aviso y seguir navegando en esa página porque «ya pasó el susto».',1,'Mejor que instalar, pero sigues en un sitio malicioso y no reportas. Sal por completo y avisa a TI.']]}];
+function rApt(box){
+ box.innerHTML=`<div class="cards">
+ ${card('c1','01','crosshair','APT · Amenaza Persistente Avanzada',`<p>Operación de intrusión <b>sigilosa, multifase y a largo plazo</b>, ejecutada por grupos <b>bien financiados</b> (a menudo respaldados por estados) y dirigida a <b>naciones o grandes corporaciones</b>. Usa varias técnicas de este módulo combinadas: ingeniería social, malware, puertas traseras…</p><div class="analogy"><i data-lucide="lightbulb"></i><span><b>Analogía:</b> un espía que pasa meses estudiando el edificio, consigue un puesto de limpieza y se lleva documentos poco a poco sin que nadie lo note.</span></div>`)}
+ ${card('c2','02','list-checks','Características clave',`<ul><li><b>Avanzada:</b> herramientas a medida y exploits desconocidos.</li><li><b>Persistente:</b> objetivo a largo plazo; vuelven si los expulsan.</li><li><b>Sigilosa:</b> «low and slow», evita alarmas.</li><li><b>Multifase:</b> reconocimiento → intrusión → persistencia → exfiltración.</li><li><b>Con recursos:</b> equipos grandes y financiación.</li></ul>`)}
+ </div>
+ <h2 class="sec-title"><i data-lucide="route"></i>Las fases de una APT <small style="font:12px var(--mono);color:var(--muted)">(haz clic en cada fase)</small></h2>
+ <div class="stages" id="stages">${STAGES.map((s,i)=>`<button class="stg ${i===0?'on':''}" data-i="${i}"><b>${i+1}</b>${s[0]}</button>`).join('')}</div>
+ <div class="stg-d" id="stgD"><b>${STAGES[0][0]}.</b> ${STAGES[0][1]}</div>
+ ${exam('APT = <b>sigilosa + multifase + largo plazo + bien financiada + dirigida a naciones/corporaciones</b>. Defensa: <b>defensa en profundidad</b>, segmentación, monitoreo continuo (SIEM/EDR), capacitación y respuesta a incidentes.')}
+ <h2 class="sec-title"><i data-lucide="trophy"></i>Desafío final «@Apollo» <small style="font:12px var(--mono);color:var(--muted)">(3 escenarios · +15 pts c/u)</small></h2>
+ <p style="color:var(--muted);font-size:14px">Eres empleado de @Apollo. Elige la mejor acción en cada situación y pulsa «Verificar». Aplicas aquí lo aprendido en todo el curso.</p>
+ <div id="finBox">${FIN.map(f=>`<div class="scn" id="sc_${f.id}"><h4>${f.t}</h4><p>${f.s}</p><select class="sel" id="sel_${f.id}"><option value="">— elige una acción —</option>${shuffle(f.o.map((o,i)=>[o,i])).map(([o,i])=>`<option value="${i}">${o[0]}</option>`).join('')}</select><div class="controls" style="margin:0"><button class="btn btn-green" id="ver_${f.id}"><i data-lucide="check"></i>Verificar</button></div><div id="out_${f.id}"></div></div>`).join('')}</div>
+ <div id="fbadge"></div>`;
+ $$('.stg',box).forEach(b=>b.onclick=()=>{$$('.stg',box).forEach(x=>x.classList.remove('on'));b.classList.add('on');const s=STAGES[+b.dataset.i];$('#stgD').innerHTML='<b>'+s[0]+'.</b> '+s[1];});
+ FIN.forEach(f=>{
+  $('#ver_'+f.id).onclick=()=>{
+   const sel=$('#sel_'+f.id);if(sel.value==='')return;const ch=+sel.value,sc=f.o[ch][1];
+   sel.disabled=true;
+   $('#out_'+f.id).innerHTML=`<div class="fb ${sc===2?'ok':'ko'}" style="margin-top:8px"><i data-lucide="${sc===2?'circle-check':sc===1?'alert-triangle':'circle-x'}"></i><div><b>${sc===2?'¡Decisión de Defensor! (+15 pts)':sc===1?'Decisión parcial (sin puntos).':'Decisión de riesgo.'}</b> ${f.o[ch][2]}</div></div>
+   <div class="exp">${f.o.map(o=>`<div class="${o[1]===2?'k':o[1]===1?'p':'w'}">${o[1]===2?'✔':o[1]===1?'◐':'✖'} <b>${o[0]}</b><br>${o[2]}</div>`).join('')}</div>${sc!==2?'<div class="controls"><button class="btn btn-cyan" id="re_'+f.id+'"><i data-lucide="rotate-ccw"></i>Reintentar</button></div>':''}`;
+   if(sc===2)award(f.id);
+   const re=$('#re_'+f.id);if(re)re.onclick=()=>{sel.disabled=false;sel.value='';$('#out_'+f.id).innerHTML='';};
+   badge();icons();};
+ });
+ function badge(){
+  const n=['f1','f2','f3'].filter(k=>state.done.has(k)).length;
+  $('#fbadge').innerHTML=n===0?'':`<div class="badge-final"><div class="big">${pts()} / ${MAXP}</div><h3>Rango: ${rankName()}</h3><p style="color:var(--muted)">Desafío final: ${n}/3 decisiones correctas · Módulos completados: ${MODS.filter((m,i)=>modDone(i+1)).length}/6</p></div>`;
+ }
+ badge();
+}
+
+/* ===== Navegación, inicio y router ===== */
+const MODS=[
+ {id:'social',n:'01',t:'Ingeniería Social',ref:'2.2.1',icon:'users',tl:'Manipular personas, no sistemas.',tags:['Pretexting','Tailgating','Quid pro quo'],render:rSocial},
+ {id:'dos',n:'02',t:'DoS, DDoS y Botnets',ref:'2.2.2 – 2.2.4',icon:'server-crash',tl:'Dejar un servicio inaccesible desde una o muchas fuentes.',tags:['DoS','DDoS','Botnet','C&C'],render:rDos},
+ {id:'mitm',n:'03',t:'Ataques en el camino: MitM y MitMo',ref:'2.2.5',icon:'arrow-left-right',tl:'Interceptar la comunicación en la red o en el móvil.',tags:['MitM','MitMo','ZeuS','2FA'],render:rMitm},
+ {id:'seo',n:'04',t:'Envenenamiento SEO',ref:'2.2.6',icon:'search',tl:'Posicionar páginas maliciosas arriba en el buscador.',tags:['SEO','Typosquatting','Malvertising'],render:rSeo},
+ {id:'pass',n:'05',t:'Ataques de contraseñas',ref:'2.2.7 – 2.2.9',icon:'key-round',tl:'Cinco formas de romper contraseñas y cuánto tardan.',tags:['Spraying','Diccionario','Fuerza bruta','Rainbow'],render:rPass},
+ {id:'apt',n:'06',t:'APT y desafío final',ref:'2.2.10 – 2.2.11',icon:'crosshair',tl:'Ataques sigilosos de largo plazo y evaluación final.',tags:['APT','Multifase','@Apollo'],render:rApt}];
+const MAP=Object.fromEntries(MODS.map(m=>[m.id,m]));
+let current='home';
+function go(id){if(location.hash==='#'+id)route();else location.hash=id;}
+function renderNav(){
+ $('#nav').innerHTML=`<button class="nav-btn ${current==='home'?'active':''}" onclick="go('home')"><i data-lucide="layout-dashboard"></i>Panel principal</button><div class="nav-sec">MÓDULOS</div>
+ ${MODS.map((m,i)=>`<button class="nav-btn ${current===m.id?'active':''}" onclick="go('${m.id}')"><span class="nav-num">${m.n}</span><i data-lucide="${m.icon}"></i>${m.t.length>24?m.t.split(':')[0]:m.t}${modDone(i+1)?'<span class="nav-ok"><i data-lucide="circle-check"></i></span>':''}</button>`).join('')}`;
+ $('#sideBox').innerHTML=`<div class="pts"><b>Puntos de Defensor</b><br><span class="big">${pts()}</span> / ${MAXP}<div class="bar"><div style="width:${pts()/MAXP*100}%"></div></div>Rango: <b>${rankName()}</b><br><span style="font-size:11px">Novato · Analista · Defensor · Guardián</span></div>`;
+ icons();
+}
+function renderHome(){
+ $('#main').innerHTML=`<div class="topline"><span class="crumb">~/infiltralab/<span>panel</span></span><span class="pill">${pts()}/${MAXP} pts · ${rankName()}</span></div>
+ <section class="hero"><div class="kicker">// MÓDULO 2.2 · MÉTODOS DE INFILTRACIÓN</div><h1>Aprende cómo <em>entran los atacantes</em> y cómo detenerlos</h1><p>11 subtemas agrupados en 6 módulos, con práctica activa: chats, simulaciones de red, juegos de ordenamiento y un desafío final. Cada acierto te da <b>Puntos de Defensor</b>.</p>
+ <div class="hero-btns"><button class="btn btn-green" onclick="go('social')"><i data-lucide="play"></i>Empezar por el módulo 01</button><button class="btn btn-cyan" onclick="go('apt')"><i data-lucide="trophy"></i>Ir al desafío final</button></div></section>
+ <div class="stats"><div class="stat"><b>6</b><span>Módulos</span></div><div class="stat"><b>11</b><span>Subtemas (2.2.1–2.2.11)</span></div><div class="stat"><b>${Object.keys(ACTS).length}</b><span>Actividades con puntos</span></div><div class="stat"><b>${Math.round(pts()/MAXP*100)}%</b><span>Tu progreso</span></div></div>
+ <h2 class="sec-title"><i data-lucide="layers"></i>Módulos</h2>
+ <div class="grid9">${MODS.map((m,i)=>`<div class="mcard" onclick="go('${m.id}')">${modDone(i+1)?'<span class="done"><i data-lucide="circle-check"></i></span>':''}<div class="mc-top"><div class="mc-ic"><i data-lucide="${m.icon}"></i></div><div><small>MÓDULO ${m.n} · ${m.ref}</small><h4>${m.t.split(':')[0]}</h4></div></div><p>${m.tl}</p><small style="display:block;margin-top:8px;color:var(--green)">${[...state.done].filter(k=>ACTS[k].m===i+1).reduce((s,k)=>s+ACTS[k].p,0)}/${modPts(i+1)} pts</small></div>`).join('')}</div>
+ <h2 class="sec-title"><i data-lucide="table"></i>Hoja de repaso rápida</h2>
+ <div class="table-wrap"><table class="cmp"><thead><tr><th>Ataque</th><th>Idea clave</th><th>Defensa clave</th></tr></thead><tbody>
+ <tr><td>Pretexting</td><td>Identidad/pretexto falso</td><td>Verificar por canal independiente</td></tr>
+ <tr><td>Tailgating</td><td>Cruzar puerta tras alguien autorizado</td><td>Una tarjeta = una persona; torniquetes</td></tr>
+ <tr><td>Quid pro quo</td><td>Algo gratis a cambio de datos</td><td>Desconfiar de ofertas no solicitadas</td></tr>
+ <tr><td>DoS / DDoS</td><td>Saturar un servicio (1 / muchas fuentes)</td><td>Filtros de botnets, anti-DDoS, rate limiting</td></tr>
+ <tr><td>MitM</td><td>Intermediario en la red</td><td>HTTPS + VPN</td></tr>
+ <tr><td>MitMo (ZeuS)</td><td>Malware móvil que roba SMS 2FA</td><td>App autenticadora, apps oficiales</td></tr>
+ <tr><td>Envenenamiento SEO</td><td>Páginas maliciosas arriba en el buscador</td><td>Ir al sitio oficial; filtrado web</td></tr>
+ <tr><td>Spraying / Diccionario / Fuerza bruta</td><td>1×muchos / lista / todas las combinaciones</td><td>MFA + contraseñas largas</td></tr>
+ <tr><td>Rainbow tables</td><td>Hashes precalculados</td><td>Salting + hash lento</td></tr>
+ <tr><td>Sniffing</td><td>Leer tráfico en texto claro</td><td>Cifrado (HTTPS/SSH/VPN)</td></tr>
+ <tr><td>APT</td><td>Sigilosa, multifase, largo plazo</td><td>Defensa en profundidad + monitoreo</td></tr></tbody></table></div>
+ <div class="disclaimer"><i data-lucide="shield-check"></i><span>Todo es una simulación educativa en tu navegador: no se ejecuta código malicioso ni sale ningún dato. Las IP 203.0.113.x están reservadas para documentación.</span></div>`;
+}
+function renderModule(m){
+ const i=MODS.indexOf(m),prev=MODS[i-1],next=MODS[i+1];
+ $('#main').innerHTML=`<div class="topline"><span class="crumb">~/infiltralab/modulos/<span>${m.id}</span></span><span class="pill">Módulo ${m.n} de 06 · ${m.ref}</span></div>
+ <header class="mw-head"><div class="mw-ic"><i data-lucide="${m.icon}"></i></div><div><div class="kicker">MÓDULO ${m.n} // ${m.ref}</div><h1>${m.t}</h1><p class="tl">${m.tl}</p><div class="tags">${m.tags.map(t=>`<span class="tag">#${t}</span>`).join('')}</div></div></header>
+ <div id="mbody"></div>
+ <div class="pager">${prev?`<button class="btn" onclick="go('${prev.id}')"><i data-lucide="chevron-left"></i>${prev.t.split(':')[0]}</button>`:'<span></span>'}${next?`<button class="btn" onclick="go('${next.id}')">${next.t.split(':')[0]}<i data-lucide="chevron-right"></i></button>`:`<button class="btn btn-cyan" onclick="go('home')">Volver al panel<i data-lucide="layout-dashboard"></i></button>`}</div>`;
+ m.render($('#mbody'));
+}
+function route(){const id=(location.hash||'#home').slice(1);Sim.clear();current=MAP[id]?id:'home';renderNav();if(MAP[current])renderModule(MAP[current]);else renderHome();icons();window.scrollTo(0,0);}
+window.addEventListener('hashchange',route);
+route();
+
+</script>
+</body>
+</html>
